@@ -29,6 +29,13 @@ a{color:inherit}
 .filtros{position:sticky;top:0;z-index:2;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px;display:grid;gap:8px;grid-template-columns:2fr 1fr 1fr 1fr 1fr}
 .filtros input,.filtros select{color:#121212;-webkit-appearance:auto;width:100%;font:inherit;font-size:16px;padding:10px 8px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;min-height:44px}
 .cont{padding:12px 4px;font-size:14px;color:var(--sub)}
+.pref{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px 14px;margin-top:10px}
+.pref summary{cursor:pointer;font-weight:700;font-size:15px;min-height:28px}
+.pref p{margin:8px 0;font-size:14px;color:var(--sub)}
+.pref label{display:block;font-size:14px;font-weight:600;margin-top:8px}
+.pref input{display:block;color:#121212;width:100%;font:inherit;font-size:16px;padding:10px 8px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;min-height:44px;margin-top:4px}
+.pref button{margin-top:10px;font:inherit;font-weight:700;background:var(--preto);color:var(--lima);border:0;border-radius:10px;padding:12px 20px;cursor:pointer;min-height:44px}
+.pref .msg{margin-left:10px;font-size:14px}
 .dica{font-size:13px;color:var(--sub);background:#fff;border:1px dashed var(--linha);border-radius:10px;padding:10px 12px;margin-top:10px}
 .lista{display:grid;gap:10px}
 .card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
@@ -71,6 +78,12 @@ footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
 <select id="vmax"><option value="">Valor: qualquer</option><option value="80000">Até R$ 80 mil</option><option value="500000">Até R$ 500 mil</option><option value="1000000">Até R$ 1 milhão</option><option value="5000000">Até R$ 5 milhões</option></select>
 <select id="ord"><option value="v">Maior valor</option><option value="p">Prazo mais próximo</option><option value="m">Menor valor</option></select>
 </div>
+<details class="pref" id="pref"><summary>⚙️ Ajustar o que eu recebo</summary>
+<p>Além do seu ramo, escolha palavras que você quer receber e palavras que não quer. Separe por vírgula. Vale a partir do próximo aviso das 7h30.</p>
+<label for="pinc">Quero receber também</label><input id="pinc" placeholder="ex.: asfalto, cimento, pneus" autocomplete="off">
+<label for="pexc">Não quero receber</label><input id="pexc" placeholder="ex.: locação, curso, leilão" autocomplete="off">
+<button type="button" id="psalvar">Salvar</button><span class="msg" id="pmsg" role="status"></span>
+</details>
 <div class="dica" id="dica" hidden>Cada licitação tem o botão <b>Ver edital</b>, que abre o edital oficial no portal do órgão.</div>
 <div class="cont" id="cont"></div>
 <div class="lista" id="lista"></div>
@@ -166,6 +179,28 @@ async function estrela(b) {
     alertaBreve('Não foi possível salvar agora. Tente de novo.');
   }
 }
+const lista = v => (v || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).slice(0, 20);
+async function prefs(salvar) {
+  const msg = $('pmsg');
+  if (TOKEN === 'exemplo' || !TOKEN || TOKEN.length < 20) {
+    if (!salvar) { $('pinc').value = 'uniformes, jalecos'; $('pexc').value = 'locação'; }
+    else msg.textContent = 'Exemplo: no painel de verdade, isso fica salvo.';
+    return;
+  }
+  msg.textContent = salvar ? 'Salvando…' : '';
+  try {
+    const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/minhas_palavras', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA, Authorization: 'Bearer ' + CHAVE_PUBLICA },
+      body: JSON.stringify(salvar ? { p_token: TOKEN, p_disp: dispositivo(), p_salvar: true, p_incluir: lista($('pinc').value), p_excluir: lista($('pexc').value) }
+                                  : { p_token: TOKEN, p_disp: dispositivo(), p_salvar: false })
+    });
+    const j = await resp.json();
+    if (!j || !j.ok) throw 0;
+    $('pinc').value = (j.incluir || []).join(', '); $('pexc').value = (j.excluir || []).join(', ');
+    if (salvar) msg.textContent = '✓ Salvo. Vale a partir do próximo aviso.';
+  } catch (_) { msg.textContent = 'Não foi possível ' + (salvar ? 'salvar' : 'carregar') + ' agora. Tente de novo.'; }
+}
 function alertaBreve(t) { const c = $('cont'); const v = c.textContent; c.textContent = t; setTimeout(() => { c.textContent = v; }, 3500); }
 function irPara(el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function atalho(k) {
@@ -209,6 +244,9 @@ function mostrar(r) {
   $('area').hidden = false;
   ['q', 'so', 'uf', 'vmax', 'ord'].forEach(id => $(id).addEventListener('input', filtrar));
   $('mais').addEventListener('click', mais);
+  let prefLido = false;
+  $('pref').addEventListener('toggle', () => { if ($('pref').open && !prefLido) { prefLido = true; prefs(false); } });
+  $('psalvar').addEventListener('click', () => prefs(true));
   $('lista').addEventListener('click', e => { const b = e.target.closest('.estrela'); if (b) estrela(b); });
   filtrar();
 }
