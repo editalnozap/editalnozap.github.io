@@ -7,7 +7,7 @@
 <title>Painel do assinante · Edital no Zap</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--lima:#D4F53C;--preto:#121212;--cinza:#F5F6F4;--linha:#E5E7E2;--sub:#555B57;--ok:#2E7D32}
+:root{color-scheme:light;--lima:#D4F53C;--preto:#121212;--cinza:#F5F6F4;--linha:#E5E7E2;--sub:#555B57;--ok:#2E7D32}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:var(--cinza);color:var(--preto)}
 a{color:inherit}
@@ -22,12 +22,12 @@ a{color:inherit}
 .pronta{background:var(--lima);border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px}
 .excl{display:block;margin-top:8px;font-size:12px;color:var(--sub)}
 .tls{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px;margin:16px 0}
-.tl{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 6px;display:grid;justify-items:center;gap:6px;text-align:center;font:600 12.5px/1.25 Inter,sans-serif;color:var(--preto);cursor:pointer;text-decoration:none;min-height:92px;align-content:center}
+.tl{color:#121212;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 6px;display:grid;justify-items:center;gap:6px;text-align:center;font:600 12.5px/1.25 Inter,sans-serif;color:var(--preto);cursor:pointer;text-decoration:none;min-height:92px;align-content:center}
 .tl:hover{border-color:var(--preto)}.tl[aria-pressed=true]{background:var(--preto);color:var(--lima)}.tl[aria-pressed=true] svg{stroke:var(--lima)}
 .tl svg{width:26px;height:26px;stroke:var(--preto);fill:none;stroke-width:1.6}
 .tl:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--preto);outline-offset:2px}
 .filtros{position:sticky;top:0;z-index:2;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px;display:grid;gap:8px;grid-template-columns:2fr 1fr 1fr 1fr 1fr}
-.filtros input,.filtros select{width:100%;font:inherit;font-size:16px;padding:10px 8px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;min-height:44px}
+.filtros input,.filtros select{color:#121212;-webkit-appearance:auto;width:100%;font:inherit;font-size:16px;padding:10px 8px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;min-height:44px}
 .cont{padding:12px 4px;font-size:14px;color:var(--sub)}
 .dica{font-size:13px;color:var(--sub);background:#fff;border:1px dashed var(--linha);border-radius:10px;padding:10px 12px;margin-top:10px}
 .lista{display:grid;gap:10px}
@@ -50,12 +50,12 @@ footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
 </head>
 <body>
 <div class="app">
-<aside class="lat">
+<nav class="lat" aria-label="Menu">
 <a class="ez" href="/">ez</a>
 <a class="ic" href="#lista" aria-label="Minhas licitações"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></a>
 <a class="ic" href="#q" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></a>
 <a class="ic" href="https://wa.me/554531900930" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg></a>
-</aside>
+</nav>
 <main class="corpo">
 <div class="topo">
 <div><small>Painel do assinante</small><h1 id="titulo">Carregando suas licitações…</h1><span class="excl" id="exclusivo" hidden></span></div>
