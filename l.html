@@ -35,6 +35,9 @@ a{color:inherit}
 .card .o{font-size:15.5px;font-weight:600;line-height:1.35}.card .v{font:700 19px 'Space Grotesk',sans-serif;text-align:right;white-space:nowrap}
 .card .m{font-size:13px;color:var(--sub);line-height:1.5}.card .p{text-align:right;font-size:13px;color:var(--ok);font-weight:600;white-space:nowrap}
 .card a{grid-column:1/-1;justify-self:start;margin-top:6px;background:var(--preto);color:var(--lima);text-decoration:none;font-weight:600;font-size:14px;border-radius:10px;padding:9px 14px}
+.estrela{font-size:20px;line-height:1;background:none;border:0;cursor:pointer;padding:0 8px 0 0;color:var(--preto);vertical-align:-2px;min-width:30px;min-height:30px}
+.estrela[aria-pressed=true]{color:#C9A000}
+.enc{display:inline-block;background:#EEE;color:#666;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .nova{display:inline-block;background:var(--lima);font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .mais{display:block;margin:14px auto 0;font:inherit;font-weight:700;background:var(--lima);border:0;border-radius:10px;padding:14px 22px;cursor:pointer;min-height:44px}
 .aviso{max-width:520px;margin:40px auto;font-size:17px;line-height:1.5;background:#fff;border-radius:16px;padding:24px}
@@ -63,7 +66,7 @@ footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
 <nav class="tls" id="tls" aria-label="Atalhos"></nav>
 <div class="filtros">
 <input id="q" type="search" placeholder="Buscar: papel, limpeza, Cascavel, pneus...">
-<select id="so"><option value="">Últimos 7 dias</option><option value="1">Só as novas de hoje</option></select>
+<select id="so"><option value="">Últimos 7 dias</option><option value="1">Só as novas de hoje</option><option value="f">★ Minhas licitações</option></select>
 <select id="uf"><option value="">Todos os estados</option></select>
 <select id="vmax"><option value="">Qualquer valor</option><option value="80000">Até R$ 80 mil</option><option value="500000">Até R$ 500 mil</option><option value="1000000">Até R$ 1 milhão</option><option value="5000000">Até R$ 5 milhões</option></select>
 <select id="ord"><option value="v">Maior valor primeiro</option><option value="p">Prazo mais próximo</option><option value="m">Menor valor primeiro</option></select>
@@ -97,14 +100,14 @@ const SV = {
   zap: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/>'
 };
 const TILES = [
-  ['lista', 'Minhas licitações'], ['busca', 'Buscar por palavra'], ['uf', 'Filtrar por estado'],
+  ['lista', 'Minhas licitações ★'], ['busca', 'Buscar por palavra'], ['uf', 'Filtrar por estado'],
   ['valor', 'Filtrar por valor'], ['hoje', 'Novas de hoje'], ['sete', 'Últimos 7 dias'],
   ['prazo', 'Prazos da proposta'], ['edital', 'Edital oficial'], ['zap', 'Falar no WhatsApp']
 ];
 const EXEMPLO = [
-  { objeto: 'Aquisição de uniformes escolares', orgao: 'Prefeitura Municipal', municipio: "Itapejara d'Oeste", uf: 'PR', modalidade: 'Pregão eletrônico', valor: 50375.70, enc: '2027-01-19', nova: true, link: '' },
-  { objeto: 'Fornecimento de água mineral', orgao: 'Prefeitura Municipal', municipio: 'Rosário do Catete', uf: 'SE', modalidade: 'Pregão eletrônico', valor: 317148.20, enc: '2027-01-07', nova: true, link: '' },
-  { objeto: 'Material de limpeza', orgao: 'Órgão federal', municipio: 'Brasília', uf: 'DF', modalidade: 'Pregão eletrônico', valor: 76570.45, enc: '2027-01-07', nova: false, link: '' }
+  { id: 'ex1', fav: true, objeto: 'Aquisição de uniformes escolares', orgao: 'Prefeitura Municipal', municipio: "Itapejara d'Oeste", uf: 'PR', modalidade: 'Pregão eletrônico', valor: 50375.70, enc: '2027-01-19', nova: true, link: '' },
+  { id: 'ex2', objeto: 'Fornecimento de água mineral', orgao: 'Prefeitura Municipal', municipio: 'Rosário do Catete', uf: 'SE', modalidade: 'Pregão eletrônico', valor: 317148.20, enc: '2027-01-07', nova: true, link: '' },
+  { id: 'ex3', objeto: 'Material de limpeza', orgao: 'Órgão federal', municipio: 'Brasília', uf: 'DF', modalidade: 'Pregão eletrônico', valor: 76570.45, enc: '2027-01-07', nova: false, link: '' }
 ];
 function dispositivo() {
   try {
@@ -118,34 +121,55 @@ function erro(msg) {
   $('aviso').hidden = false;
   $('aviso').innerHTML = esc(msg) + '<br><br><a href="/cadastro.html">Assinar o Edital no Zap →</a>';
 }
-let D = [], filtrados = [], mostrados = 0;
+let D = [], filtrados = [], mostrados = 0, TOKEN = '', AGORA = '';
 function marcar() {
   const so = $('so').value, ord = $('ord').value;
   document.querySelectorAll('.tl[data-k]').forEach(b => {
     const k = b.dataset.k;
-    b.setAttribute('aria-pressed', (k === 'hoje' && so === '1') || (k === 'sete' && so === '') || (k === 'prazo' && ord === 'p'));
+    b.setAttribute('aria-pressed', (k === 'lista' && so === 'f') || (k === 'hoje' && so === '1') || (k === 'sete' && so === '') || (k === 'prazo' && ord === 'p'));
   });
 }
 function filtrar() {
   const q = norm($('q').value).split(/\s+/).filter(Boolean), uf = $('uf').value, vm = +$('vmax').value || 0, o = $('ord').value, so = $('so').value;
-  filtrados = D.filter(r => (!so || r.nova) && (!uf || r.uf === uf) && (!vm || (r.valor > 0 && r.valor <= vm)) && q.every(p => r.busca.includes(p)));
+  filtrados = D.filter(r => (!so || (so === '1' ? r.nova : r.fav)) && (!uf || r.uf === uf) && (!vm || (r.valor > 0 && r.valor <= vm)) && q.every(p => r.busca.includes(p)));
   if (o === 'p') filtrados.sort((a, b) => (a.enc || '9') < (b.enc || '9') ? -1 : 1);
   else if (o === 'm') filtrados.sort((a, b) => (a.valor || 9e15) - (b.valor || 9e15));
   else filtrados.sort((a, b) => (b.valor || 0) - (a.valor || 0));
-  $('cont').textContent = filtrados.length.toLocaleString('pt-BR') + ' licitações encontradas';
+  $('cont').textContent = so === 'f' && !filtrados.length ? 'Você ainda não salvou nenhuma licitação. Toque na ☆ de uma licitação para guardar aqui. Ela fica salva mesmo nos próximos dias.' : filtrados.length.toLocaleString('pt-BR') + ' licitações encontradas';
   $('lista').innerHTML = ''; mostrados = 0; mais(); marcar();
 }
 function mais() {
   $('lista').insertAdjacentHTML('beforeend', filtrados.slice(mostrados, mostrados + 50).map(r => {
     const link = r.link ? (r.link.startsWith('http') ? r.link : 'https://' + r.link) : '';
-    return `<div class="card"><div class="o">${esc(r.objeto)}${r.nova ? '<span class="nova">NOVA</span>' : ''}</div><div class="v">${brl(r.valor)}</div><div class="m">${esc(r.orgao)}<br>${esc(r.municipio)}/${esc(r.uf)} · ${esc(r.modalidade)}</div><div class="p">até ${data(r.enc)}</div>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver edital →</a>` : ''}</div>`;
+    const fim = r.enc && AGORA && r.enc < AGORA;
+    return `<div class="card"><div class="o">${r.id ? `<button type="button" class="estrela" data-id="${esc(r.id)}" aria-pressed="${!!r.fav}" aria-label="${r.fav ? 'Remover de Minhas licitações' : 'Salvar em Minhas licitações'}">${r.fav ? '★' : '☆'}</button>` : ''}${esc(r.objeto)}${r.nova ? '<span class="nova">NOVA</span>' : ''}${fim ? '<span class="enc">ENCERRADA</span>' : ''}</div><div class="v">${brl(r.valor)}</div><div class="m">${esc(r.orgao)}<br>${esc(r.municipio)}/${esc(r.uf)} · ${esc(r.modalidade)}</div><div class="p">até ${data(r.enc)}</div>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver edital →</a>` : ''}</div>`;
   }).join(''));
   mostrados += 50;
   $('mais').hidden = mostrados >= filtrados.length;
 }
+async function estrela(b) {
+  const id = b.dataset.id, r = D.find(x => x.id === id); if (!r) return;
+  const on = !r.fav; r.fav = on;
+  b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', on);
+  b.setAttribute('aria-label', on ? 'Remover de Minhas licitações' : 'Salvar em Minhas licitações');
+  if (TOKEN === 'exemplo' || !TOKEN || TOKEN.length < 20) return;
+  try {
+    const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/favoritar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA, Authorization: 'Bearer ' + CHAVE_PUBLICA },
+      body: JSON.stringify({ p_token: TOKEN, p_disp: dispositivo(), p_lic: id, p_on: on })
+    });
+    const j = await resp.json();
+    if (!j || !j.ok) throw 0;
+  } catch (_) {
+    r.fav = !on; b.textContent = r.fav ? '★' : '☆'; b.setAttribute('aria-pressed', r.fav);
+    alertaBreve('Não foi possível salvar agora. Tente de novo.');
+  }
+}
+function alertaBreve(t) { const c = $('cont'); const v = c.textContent; c.textContent = t; setTimeout(() => { c.textContent = v; }, 3500); }
 function irPara(el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function atalho(k) {
-  if (k === 'lista') { $('q').value = ''; $('uf').value = ''; $('vmax').value = ''; filtrar(); irPara($('cont')); }
+  if (k === 'lista') { $('so').value = 'f'; $('q').value = ''; $('uf').value = ''; $('vmax').value = ''; filtrar(); irPara($('cont')); }
   else if (k === 'busca') { $('q').focus(); }
   else if (k === 'uf') { $('uf').focus(); }
   else if (k === 'valor') { $('vmax').focus(); }
@@ -155,7 +179,7 @@ function atalho(k) {
   else if (k === 'edital') { $('dica').hidden = false; irPara($('dica')); }
 }
 async function iniciar() {
-  const token = location.hash.slice(1);
+  const token = location.hash.slice(1); TOKEN = token;
   if (token === 'exemplo') return mostrar({ nome: 'Carla', whats: '0000', itens: EXEMPLO });
   if (token.length < 20) return erro('Este link não é válido. O link do seu painel chega todo dia útil às 7h30 no WhatsApp.');
   let r;
@@ -171,6 +195,7 @@ async function iniciar() {
   mostrar(r);
 }
 function mostrar(r) {
+  AGORA = r.agora || '';
   D = (r.itens || []).map(x => ({ ...x, busca: norm([x.objeto, x.orgao, x.municipio, x.uf].join(' ')) }));
   $('titulo').textContent = `Bom dia${r.nome ? ', ' + r.nome : ''}!`;
   $('pronta').hidden = false;
@@ -185,6 +210,7 @@ function mostrar(r) {
   $('area').hidden = false;
   ['q', 'so', 'uf', 'vmax', 'ord'].forEach(id => $(id).addEventListener('input', filtrar));
   $('mais').addEventListener('click', mais);
+  $('lista').addEventListener('click', e => { const b = e.target.closest('.estrela'); if (b) estrela(b); });
   filtrar();
 }
 iniciar();
