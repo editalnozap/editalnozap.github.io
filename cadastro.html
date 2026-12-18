@@ -142,8 +142,19 @@ button{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;bac
 <label class="plano"><input type="radio" name="plano" value="trimestral_completo"><span><b>Trimestral Completo – R$ 109/trimestre</b><small>Segmentos ilimitados, sai a R$ 36,33 por mês</small></span></label>
 <label class="plano"><input type="radio" name="plano" value="anual"><span><b>Anual – R$ 297/ano</b><small>Até 3 segmentos, economia de cerca de 38%</small></span></label>
 <label class="plano"><input type="radio" name="plano" value="anual_completo"><span><b>Anual Completo – R$ 347/ano</b><small>Segmentos ilimitados, economia de cerca de 33%</small></span></label>
+<label class="plano"><input type="radio" name="plano" value="empresa"><span><b>Empresa – R$ 79,90/mês</b><small>Até 3 WhatsApps e segmentos ilimitados, sem fidelidade</small></span></label>
+<label class="plano"><input type="radio" name="plano" value="empresa_trimestral"><span><b>Empresa Trimestral – R$ 199/trimestre</b><small>Até 3 WhatsApps e segmentos ilimitados, sai a R$ 66,33 por mês</small></span></label>
+<label class="plano"><input type="radio" name="plano" value="empresa_anual"><span><b>Empresa Anual – R$ 597/ano</b><small>Até 3 WhatsApps e segmentos ilimitados, sai a R$ 49,75 por mês</small></span></label>
 <label class="plano"><input type="radio" name="plano" value="fundador"><span><b>Fundador – R$ 197 no 1º ano</b><small>Até 3 segmentos, só para os 100 primeiros</small></span></label>
 </div>
+</fieldset>
+
+<fieldset id="extras">
+<legend>Mais alguém da empresa vai receber? <span class="dica">opcional</span></legend>
+<p class="aviso" id="txt-extras"></p>
+<label class="campo">WhatsApp 2 com DDD<input type="tel" name="zap2" inputmode="tel" placeholder="(45) 99999-9999"></label>
+<label class="campo">WhatsApp 3 com DDD<input type="tel" name="zap3" inputmode="tel" placeholder="(45) 99999-9999"></label>
+<p class="aviso">Cada número recebe o mesmo aviso, com um link exclusivo. Informe só números de pessoas que concordam em receber; cada uma pode sair respondendo SAIR.</p>
 </fieldset>
 
 <fieldset id="pagamento">
@@ -170,21 +181,30 @@ button{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;bac
 const SUPABASE_URL = 'https://reuvkdejtvgbnrojywyz.supabase.co';
 const CHAVE_PUBLICA = 'sb_publishable_eGu_DNazIcjZINWa1IvnKw_AZI4aT7k';
 // Links de pagamento avulso (Pix à vista ou cartão parcelado). Deixe vazio enquanto o link não existir.
-const LINKS_AVULSO = { mensal: 'https://mpago.la/1XxBra2', completo: 'https://mpago.la/2rhHift', trimestral: 'https://mpago.la/2cC5tjA', trimestral_completo: 'https://mpago.la/1BjNmFx', anual: 'https://mpago.la/1QrCj1i', anual_completo: 'https://mpago.la/2WLE8q5', fundador: 'https://mpago.la/151n74h' };
-const PARCELAS = { trimestral: 3, trimestral_completo: 3, anual: 12, anual_completo: 12, fundador: 12 };
-const PRECOS = { mensal: 'R$ 39,90', completo: 'R$ 42,90', trimestral: 'R$ 99', trimestral_completo: 'R$ 109', anual: 'R$ 297', anual_completo: 'R$ 347', fundador: 'R$ 197' };
-const LINKS = { mensal: 'https://mpago.la/1BdKG76', anual: 'https://mpago.la/2KCDvuA', fundador: 'https://mpago.la/2kZMfHm', completo: 'https://mpago.la/1iNPhba', anual_completo: 'https://mpago.la/2yhmSYX', trimestral: 'https://mpago.la/1TfYXyp', trimestral_completo: 'https://mpago.la/15kEYdn' };
+const LINKS_AVULSO = { empresa: 'https://mpago.la/1G1hcpP', empresa_trimestral: 'https://mpago.la/2k5s4aj', empresa_anual: 'https://mpago.la/1VNFTMF', mensal: 'https://mpago.la/1XxBra2', completo: 'https://mpago.la/2rhHift', trimestral: 'https://mpago.la/2cC5tjA', trimestral_completo: 'https://mpago.la/1BjNmFx', anual: 'https://mpago.la/1QrCj1i', anual_completo: 'https://mpago.la/2WLE8q5', fundador: 'https://mpago.la/151n74h' };
+const PARCELAS = { empresa_trimestral: 3, empresa_anual: 12, trimestral: 3, trimestral_completo: 3, anual: 12, anual_completo: 12, fundador: 12 };
+const PRECOS = { empresa: 'R$ 79,90', empresa_trimestral: 'R$ 199', empresa_anual: 'R$ 597', mensal: 'R$ 39,90', completo: 'R$ 42,90', trimestral: 'R$ 99', trimestral_completo: 'R$ 109', anual: 'R$ 297', anual_completo: 'R$ 347', fundador: 'R$ 197' };
+const LINKS = { empresa: 'https://mpago.la/2fq2SGj', empresa_trimestral: 'https://mpago.la/2HnaunC', empresa_anual: 'https://mpago.la/1jGzXHa', mensal: 'https://mpago.la/1BdKG76', anual: 'https://mpago.la/2KCDvuA', fundador: 'https://mpago.la/2kZMfHm', completo: 'https://mpago.la/1iNPhba', anual_completo: 'https://mpago.la/2yhmSYX', trimestral: 'https://mpago.la/1TfYXyp', trimestral_completo: 'https://mpago.la/15kEYdn' };
+// WhatsApp extra (planos que não são Empresa), por período do plano
+const PERIODO = p => p.includes('trimestral') ? 'trimestral' : (p.includes('anual') || p === 'fundador') ? 'anual' : 'mensal';
+const EXTRA = { mensal: { preco: 'R$ 14,90/mês', link: 'https://mpago.la/2xAA845', avulso: 'https://mpago.la/2EuYazs' },
+                trimestral: { preco: 'R$ 39/trimestre', link: 'https://mpago.la/1gjsg2L', avulso: 'https://mpago.la/2F7yvhe' },
+                anual: { preco: 'R$ 119/ano', link: 'https://mpago.la/1nNKftC', avulso: 'https://mpago.la/1KbsZ2w' } };
+const ehEmpresa = p => p.startsWith('empresa');
 const f = document.getElementById('f'), erro = document.getElementById('erro'), estados = document.getElementById('estados');
 const p = new URLSearchParams(location.search).get('plano');
 if (p && LINKS[p]) f.querySelector('input[name=plano][value=' + p + ']').checked = true;
 f.querySelectorAll('input[name=onde]').forEach(r => r.addEventListener('change', () => { estados.hidden = f.onde.value !== 'estados'; }));
 f.querySelectorAll('input[name=seg]').forEach(c => c.addEventListener('change', () => {
   const n = f.querySelectorAll('input[name=seg]:checked').length;
-  if (n > 3 && !f.plano.value.endsWith('completo')) { const par = {mensal:'completo', trimestral:'trimestral_completo', anual:'anual_completo', fundador:'anual_completo'}[f.plano.value] || 'completo'; f.querySelector('input[name=plano][value=' + par + ']').checked = true;
+  if (n > 3 && !f.plano.value.endsWith('completo') && !ehEmpresa(f.plano.value)) { const par = {mensal:'completo', trimestral:'trimestral_completo', anual:'anual_completo', fundador:'anual_completo'}[f.plano.value] || 'completo'; f.querySelector('input[name=plano][value=' + par + ']').checked = true;
     falha('Com mais de 3 segmentos, selecionamos a versão Completa do plano (segmentos ilimitados). Se preferir o plano anterior, deixe até 3 segmentos marcados.');  atualizarPagamento();}
 }));
 function atualizarPagamento() {
   const p = f.plano.value, avulso = document.getElementById('op-avulso');
+  document.getElementById('txt-extras').textContent = ehEmpresa(p)
+    ? 'O Plano Empresa já inclui até 3 WhatsApps. Informe os outros dois números, se quiser.'
+    : 'Cada número a mais custa ' + EXTRA[PERIODO(p)].preco + ' (WhatsApp extra). Depois do pagamento do plano, mostramos o link para pagar os números extras.';
   const temAvulso = !!LINKS_AVULSO[p];
   avulso.hidden = !temAvulso;
   if (!temAvulso) f.querySelector('input[name=forma][value=cartao]').checked = true;
@@ -211,7 +231,10 @@ f.addEventListener('submit', async (e) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return falha('Informe um e-mail válido, o mesmo que você vai usar no Mercado Pago.', f.email);
   if (!/^55\d{10,11}$/.test(zap)) return falha('Informe o WhatsApp com DDD.', f.whatsapp);
   if (!segmentos.length) return falha('Marque pelo menos uma opção do que a sua empresa vende ou executa.', f.querySelector('input[name=seg]'));
-  if (segmentos.length > 3 && !plano.endsWith('completo')) return falha('Você marcou ' + segmentos.length + ' segmentos. Os planos Mensal, Trimestral, Anual e Fundador incluem até 3. Desmarque algumas ou escolha um plano Completo (segmentos ilimitados).', f.querySelector('input[name=plano][value=completo]'));
+  const extras = [f.zap2.value, f.zap3.value].map(v => v.replace(/\D/g, '')).filter(Boolean).map(v => (v.length === 10 || v.length === 11) ? '55' + v : v);
+  if (extras.some(v => !/^55\d{10,11}$/.test(v))) return falha('Confira os WhatsApps extras: informe com DDD.', f.zap2);
+  if (new Set([zap, ...extras]).size !== extras.length + 1) return falha('Os WhatsApps precisam ser diferentes entre si.', f.zap2);
+  if (segmentos.length > 3 && !plano.endsWith('completo') && !ehEmpresa(plano)) return falha('Você marcou ' + segmentos.length + ' segmentos. Os planos Mensal, Trimestral, Anual e Fundador incluem até 3. Desmarque algumas ou escolha um plano Completo (segmentos ilimitados).', f.querySelector('input[name=plano][value=completo]'));
   if (f.onde.value === 'estados' && !ufs.length) return falha('Marque pelo menos um estado ou escolha Todo o Brasil.', f.querySelector('input[name=uf]'));
   if (!f.aceite.checked) return falha('Para continuar, aceite os Termos de Uso e a Política de Privacidade.', f.aceite);
   const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Enviando...';
@@ -220,7 +243,8 @@ f.addEventListener('submit', async (e) => {
       method: 'POST',
       headers: { apikey: CHAVE_PUBLICA, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ nome, whatsapp: zap, empresa: f.empresa.value.trim() || null, segmentos, ufs,
-                             interesse_plano: plano, consentimento: true, versao_termos: '2026-12-16', email })
+                             interesse_plano: plano, consentimento: true, versao_termos: '2026-12-18', email,
+                             whatsapps_extras: extras.length ? extras : null })
     });
     if (!r.ok) throw new Error(r.status);
     const copia = new URLSearchParams({ 'form-name': 'cadastro', nome, whatsapp: zap, email, empresa: f.empresa.value.trim(),
@@ -228,7 +252,9 @@ f.addEventListener('submit', async (e) => {
     try { await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: copia.toString() }); } catch (_) {}
     const link = (f.forma.value === 'avulso' && LINKS_AVULSO[plano]) ? LINKS_AVULSO[plano] : LINKS[plano];
     const nomesSeg = [...f.querySelectorAll('input[name=seg]:checked')].map(i => i.nextElementSibling.textContent).join(', ');
-    const dadosEz = JSON.stringify({ nome, plano, forma: f.forma.value, segmentos: nomesSeg, link });
+    const pagarExtras = (!ehEmpresa(plano) && extras.length) ? { qtd: extras.length, preco: EXTRA[PERIODO(plano)].preco,
+      link: f.forma.value === 'avulso' ? EXTRA[PERIODO(plano)].avulso : EXTRA[PERIODO(plano)].link } : null;
+    const dadosEz = JSON.stringify({ nome, plano, forma: f.forma.value, segmentos: nomesSeg, link, extras: pagarExtras });
     try { sessionStorage.setItem('ez_cadastro', dadosEz); localStorage.setItem('ez_cadastro', dadosEz); localStorage.removeItem('ez_pagou'); } catch (_) {}
     location.href = '/obrigado.html';
   } catch (err) {

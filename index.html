@@ -172,6 +172,11 @@ header.h .btn{min-height:44px;font-size:15px;padding:0 20px}
 .pl h3{font-size:22px}.pl .v{font:700 44px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}.pl .v small{font:500 16px Inter,sans-serif;color:var(--sub)}
 .pl .eq{font-weight:600;font-size:15px}.pl ul{list-style:none;padding:0;margin:4px 0 18px;display:grid;gap:8px;color:var(--sub);font-size:15px}.pl li::before{content:"✓ ";color:var(--ok);font-weight:700}
 .pl .btn{margin-top:auto}.pl.t{border:2px solid var(--preto)}.pl .tag{position:absolute;top:-13px;left:28px;background:var(--lima);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.emp{margin-top:20px;background:var(--preto);color:#fff;border-radius:18px;padding:30px 32px;display:grid;grid-template-columns:1.3fr 1fr auto;gap:24px;align-items:center}
+.emp h3{font-size:24px;color:#fff}.emp .v{font:700 40px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;color:var(--lima)}.emp .v small{font:500 15px Inter,sans-serif;color:#BDBDBD}
+.emp p{margin:6px 0 0;color:#D6D6D6;font-size:15px}.emp ul{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}.emp li::before{content:"✓ ";color:var(--lima);font-weight:700}
+.emp .btn{background:var(--lima);color:var(--preto)}
+@media(max-width:900px){.emp{grid-template-columns:minmax(0,1fr)}}
 .ext{margin-top:18px;background:#fff;border:1px dashed var(--preto);border-radius:16px;padding:20px 24px;font-size:15px}
 .ext b{font-family:'Space Grotesk',sans-serif}
 @media(max-width:900px){.pls{grid-template-columns:minmax(0,1fr)}}
@@ -184,7 +189,10 @@ header.h .btn{min-height:44px;font-size:15px;padding:0 20px}
 <div class="pl"><h3>Trimestral</h3><div class="v">R$ 99<small> /trimestre</small></div><span class="eq">R$ 33 por mês</span><ul><li>Até 3 ramos</li><li>Cartão, Pix ou parcelado</li></ul><a class="btn sec" href="cadastro.html?plano=trimestral">Testar grátis</a></div>
 <div class="pl t"><span class="tag">Mais econômico</span><h3>Anual</h3><div class="v">R$ 297<small> /ano</small></div><span class="eq">R$ 24,75 por mês</span><ul><li>Até 3 ramos</li><li>Cartão, Pix ou parcelado</li></ul><a class="btn" href="cadastro.html?plano=anual">Testar grátis</a></div>
 </div>
-<div class="ext"><b>Plano Fundador:</b> R$ 197 no 1º ano, só para os 100 primeiros. <b>Plano Completo:</b> ramos ilimitados a partir de R$ 42,90/mês. Pagamento seguro pelo Mercado Pago.</div>
+<div class="emp"><div><h3>Plano Empresa</h3><div class="v">R$ 79,90<small> /mês</small></div><p>Para quem tem sócio, comprador e setor de licitação. R$ 199 por trimestre ou R$ 597 por ano.</p></div>
+<ul><li>Até 3 WhatsApps recebendo</li><li>Um link exclusivo para cada número</li><li>Ramos ilimitados</li></ul>
+<a class="btn" href="cadastro.html?plano=empresa">Testar grátis</a></div>
+<div class="ext"><b>WhatsApp extra:</b> mais um número recebendo em qualquer plano, por R$ 14,90/mês. <b>Plano Fundador:</b> R$ 197 no 1º ano, só para os 100 primeiros. <b>Plano Completo:</b> ramos ilimitados a partir de R$ 42,90/mês. Pagamento seguro pelo Mercado Pago.</div>
 </div></section>
 
 <style>
@@ -216,7 +224,7 @@ footer small{flex-basis:100%;font-size:12px;color:#8A8A8A}
 
 <script>
 {
-const f=[["Quanto custa?","7 dias grátis. Depois, R$ 39,90 por mês, R$ 99 por trimestre ou R$ 297 por ano, com até 3 ramos. Ramos ilimitados no Plano Completo, a partir de R$ 42,90 por mês."],["O que chega no meu WhatsApp?","Todo dia útil, às 7h30, uma mensagem com quantas licitações novas saíram no seu ramo e o seu link exclusivo com a lista completa."],["O link é só meu?","Sim. Abre em até dois aparelhos seus e funciona enquanto a assinatura estiver ativa."],["De onde vêm as licitações?","Do PNCP, o Portal Nacional de Contratações Públicas, com compras de municípios, estados e da União."],["Preciso ter experiência com licitação?","Não. Cada licitação mostra o essencial: o que está sendo comprado, por quem, o valor estimado, o prazo e o link do edital."],["Posso cancelar quando quiser?","Sim, por mensagem no WhatsApp, sem multa."],["Vocês participam por mim?","Não. Nós encontramos e enviamos as oportunidades. A participação é feita pela sua empresa."]];
+const f=[["Quanto custa?","7 dias grátis. Depois, R$ 39,90 por mês, R$ 99 por trimestre ou R$ 297 por ano, com até 3 ramos. Ramos ilimitados no Plano Completo, a partir de R$ 42,90 por mês."],["Mais de uma pessoa da empresa pode receber?","Sim. O Plano Empresa (R$ 79,90 por mês) inclui até 3 WhatsApps e ramos ilimitados. Em qualquer outro plano, cada número a mais custa R$ 14,90 por mês. Cada número recebe o seu próprio link."],["O que chega no meu WhatsApp?","Todo dia útil, às 7h30, uma mensagem com quantas licitações novas saíram no seu ramo e o seu link exclusivo com a lista completa."],["O link é só meu?","Sim. Abre em até dois aparelhos seus e funciona enquanto a assinatura estiver ativa."],["De onde vêm as licitações?","Do PNCP, o Portal Nacional de Contratações Públicas, com compras de municípios, estados e da União."],["Preciso ter experiência com licitação?","Não. Cada licitação mostra o essencial: o que está sendo comprado, por quem, o valor estimado, o prazo e o link do edital."],["Posso cancelar quando quiser?","Sim, por mensagem no WhatsApp, sem multa."],["Vocês participam por mim?","Não. Nós encontramos e enviamos as oportunidades. A participação é feita pela sua empresa."]];
 document.getElementById('faq').innerHTML=f.map(([q,a],i)=>`<details${i?'':' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
 }
 </script>

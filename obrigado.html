@@ -35,6 +35,12 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.08;letter
 <a class='btn' href='/cadastro' id='btn-pagar' rel='noopener' target='_blank'>Ir para o pagamento →</a>
 </div>
 
+<div class="passo" id="p1b" hidden>
+<h2>1b. Pagar o WhatsApp extra</h2>
+<p id="txt-extra"></p>
+<a class='btn' href='#' id='btn-extra' rel='noopener' target='_blank'>Pagar o WhatsApp extra →</a>
+</div>
+
 <div class="passo" id="p2">
 <h2>2. Avisar no WhatsApp</h2>
 <p>Mande a mensagem pronta para o Edital no Zap. É assim que ativamos o seu envio e você salva o nosso número.</p>
@@ -44,7 +50,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.08;letter
 <p class="nota">As licitações chegam nos dias úteis, às 7h30. Dúvidas: WhatsApp (45) 3190-0930.</p>
 </div>
 <script>
-const NOMES = { mensal:'Mensal', completo:'Mensal Completo', trimestral:'Trimestral', trimestral_completo:'Trimestral Completo', anual:'Anual', anual_completo:'Anual Completo', fundador:'Fundador' };
+const NOMES = { empresa:'Empresa', empresa_trimestral:'Empresa Trimestral', empresa_anual:'Empresa Anual', mensal:'Mensal', completo:'Mensal Completo', trimestral:'Trimestral', trimestral_completo:'Trimestral Completo', anual:'Anual', anual_completo:'Anual Completo', fundador:'Fundador' };
 function ler(chave) { try { return sessionStorage.getItem(chave) || localStorage.getItem(chave); } catch (_) { return null; } }
 let d = {};
 try { d = JSON.parse(ler('ez_cadastro') || '{}'); } catch (_) {}
@@ -53,10 +59,19 @@ const q = new URLSearchParams(location.search);
 const voltouPago = q.get('pago') === '1' || ['approved', 'authorized'].includes(q.get('status') || q.get('collection_status') || '') || q.has('preapproval_id');
 const pagar = document.getElementById('btn-pagar'), zap = document.getElementById('btn-zap');
 if (d.link) pagar.href = d.link;
+const ex = d.extras;
+if (ex && ex.link) {
+  document.getElementById('p1b').hidden = false;
+  document.getElementById('btn-extra').href = ex.link;
+  document.getElementById('txt-extra').textContent = ex.qtd > 1
+    ? 'Você informou ' + ex.qtd + ' números a mais. Pague o WhatsApp extra (' + ex.preco + ') uma vez para cada número, com o mesmo e-mail do cadastro.'
+    : 'Você informou 1 número a mais. Pague o WhatsApp extra (' + ex.preco + ') com o mesmo e-mail do cadastro.';
+}
 const texto = 'Olá! Acabei de fazer o cadastro e o pagamento do Edital no Zap.' +
   (d.nome ? '\nNome: ' + d.nome : '') +
   (d.plano ? '\nPlano: ' + (NOMES[d.plano] || d.plano) + (d.forma === 'avulso' ? ' (Pix/à vista)' : ' (cartão)') : '') +
   (d.segmentos ? '\nSegmentos: ' + d.segmentos : '') +
+  (ex && ex.qtd ? '\nWhatsApps extras: ' + ex.qtd : '') +
   '\nPode ativar o meu envio?';
 const linkZap = 'https://wa.me/554531900930?text=' + encodeURIComponent(texto);
 zap.href = linkZap;
@@ -68,14 +83,17 @@ function irProZap() {
 }
 if (voltouPago) {
   document.getElementById('p1').hidden = true;
-  irProZap();
+  if (ex && ex.link) {   // falta pagar o WhatsApp extra: não pula para o WhatsApp ainda
+    document.getElementById('titulo').textContent = 'Plano pago! Falta o WhatsApp extra.';
+    document.getElementById('btn-extra').addEventListener('click', () => setTimeout(() => document.getElementById('p2').scrollIntoView({ behavior: 'smooth' }), 800));
+  } else irProZap();
 }
 pagar.addEventListener('click', () => {
   try { sessionStorage.setItem('ez_pagou', '1'); localStorage.setItem('ez_pagou', '1'); } catch (_) {}
 });
 // Se a pessoa pagou na outra aba e voltou para esta, abre o WhatsApp sozinho.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && ler('ez_pagou') && !voltouPago) irProZap();
+  if (document.visibilityState === 'visible' && ler('ez_pagou') && !voltouPago && !(ex && ex.link)) irProZap();
 });
 </script>
 </body>
