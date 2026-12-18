@@ -4,44 +4,63 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Suas licitações · Edital no Zap</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Painel do assinante · Edital no Zap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--lima:#D4F53C;--preto:#161616}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f4f4f0;color:var(--preto)}
-header{background:var(--preto);color:#fff;padding:16px 18px}
-.marca{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;color:#fff;text-decoration:none}
-.ez{width:40px;height:32px;background:var(--lima);color:var(--preto);border-radius:16px 16px 16px 5px;display:flex;align-items:center;justify-content:center;font-size:17px;padding-bottom:3px}
-h1{font-family:'Space Grotesk',sans-serif;font-size:25px;margin:14px 0 4px;line-height:1.15}
-h1 span{color:var(--lima)}
-.sub{color:#bdbdbd;font-size:14px}
-.exclusivo{margin-top:10px;display:inline-block;background:#2a2a2a;color:var(--lima);font-size:12px;border-radius:999px;padding:5px 10px}
-.filtros{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e3e3dc;padding:12px 14px;display:grid;gap:8px;grid-template-columns:1fr 1fr}
-.filtros input,.filtros select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #d7d7cf;border-radius:12px;background:#fff}
-.filtros input{grid-column:1/-1}
-.cont{padding:10px 14px;font-size:14px;color:#555}
-.lista{padding:0 14px 30px;display:grid;gap:10px;max-width:760px;margin:0 auto}
-.card{background:#fff;border:1.5px solid #e3e3dc;border-radius:16px;padding:14px}
-.nova{display:inline-block;background:var(--lima);font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
-.v{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px}
-.o{font-size:15px;font-weight:600;margin:6px 0;line-height:1.35}
-.m{font-size:13px;color:#555;line-height:1.5}
-.card a{display:inline-block;margin-top:8px;background:var(--preto);color:var(--lima);text-decoration:none;font-weight:600;font-size:14px;border-radius:999px;padding:8px 14px}
-.mais{display:block;margin:6px auto 30px;font:inherit;font-weight:600;background:var(--lima);border:0;border-radius:999px;padding:14px 22px;cursor:pointer}
-.aviso{max-width:520px;margin:40px auto;padding:0 22px;font-size:17px;line-height:1.5}
-.aviso a{color:var(--preto);font-weight:600}
-footer{text-align:center;font-size:12px;color:#777;padding:0 16px 30px}
+:root{--lima:#D4F53C;--preto:#121212;--cinza:#F5F6F4;--linha:#E5E7E2;--sub:#555B57;--ok:#2E7D32}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:var(--cinza);color:var(--preto)}
+a{color:inherit}
+.app{display:grid;grid-template-columns:64px minmax(0,1fr);min-height:100vh}
+.lat{background:var(--preto);display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 0;position:sticky;top:0;height:100vh}
+.ez{width:38px;height:31px;background:var(--lima);color:var(--preto);border-radius:15px 15px 15px 4px;display:grid;place-items:center;font:700 16px 'Space Grotesk',sans-serif;padding-bottom:2px;text-decoration:none}
+.lat a.ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}.lat a.ic:hover{background:#2A2A2A}
+.lat svg{width:22px;height:22px;stroke:#BDBDBD;fill:none;stroke-width:1.6}
+.corpo{padding:22px clamp(14px,3vw,32px) 40px;max-width:1080px;width:100%}
+.topo{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+.topo small{display:block;color:var(--sub);font-size:13px}.topo h1{font:700 clamp(22px,3vw,28px)/1.15 'Space Grotesk',sans-serif;margin:0}
+.pronta{background:var(--lima);border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px}
+.excl{display:block;margin-top:8px;font-size:12px;color:var(--sub)}
+.tls{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px;margin:16px 0}
+.tl{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 6px;display:grid;justify-items:center;gap:6px;text-align:center;font:600 12.5px/1.25 Inter,sans-serif;color:var(--preto);cursor:pointer;text-decoration:none;min-height:92px;align-content:center}
+.tl:hover{border-color:var(--preto)}.tl[aria-pressed=true]{background:var(--preto);color:var(--lima)}.tl[aria-pressed=true] svg{stroke:var(--lima)}
+.tl svg{width:26px;height:26px;stroke:var(--preto);fill:none;stroke-width:1.6}
+.tl:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--preto);outline-offset:2px}
+.filtros{position:sticky;top:0;z-index:2;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px;display:grid;gap:8px;grid-template-columns:2fr 1fr 1fr 1fr 1fr}
+.filtros input,.filtros select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;min-height:44px}
+.cont{padding:12px 4px;font-size:14px;color:var(--sub)}
+.dica{font-size:13px;color:var(--sub);background:#fff;border:1px dashed var(--linha);border-radius:10px;padding:10px 12px;margin-top:10px}
+.lista{display:grid;gap:10px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.card .o{font-size:15.5px;font-weight:600;line-height:1.35}.card .v{font:700 19px 'Space Grotesk',sans-serif;text-align:right;white-space:nowrap}
+.card .m{font-size:13px;color:var(--sub);line-height:1.5}.card .p{text-align:right;font-size:13px;color:var(--ok);font-weight:600;white-space:nowrap}
+.card a{grid-column:1/-1;justify-self:start;margin-top:6px;background:var(--preto);color:var(--lima);text-decoration:none;font-weight:600;font-size:14px;border-radius:10px;padding:9px 14px}
+.nova{display:inline-block;background:var(--lima);font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.mais{display:block;margin:14px auto 0;font:inherit;font-weight:700;background:var(--lima);border:0;border-radius:10px;padding:14px 22px;cursor:pointer;min-height:44px}
+.aviso{max-width:520px;margin:40px auto;font-size:17px;line-height:1.5;background:#fff;border-radius:16px;padding:24px}
+.aviso a{font-weight:700}
+footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
+@media(max-width:1000px){.tls{grid-template-columns:repeat(3,minmax(0,1fr))}.filtros{grid-template-columns:1fr 1fr}.filtros input{grid-column:1/-1}}
+@media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}.lat{flex-direction:row;height:auto;position:static;padding:10px 14px;justify-content:space-between}.lat a.ic{display:none}.card{grid-template-columns:minmax(0,1fr)}.card .v,.card .p{text-align:left}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header>
-<a class="marca" href="/"><span class="ez">ez</span>Edital no Zap</a>
-<h1 id="titulo">Carregando suas licitações…</h1>
-<div class="sub" id="sub"></div>
-<div class="exclusivo" id="exclusivo" hidden></div>
-</header>
+<div class="app">
+<aside class="lat">
+<a class="ez" href="/">ez</a>
+<a class="ic" href="#lista" aria-label="Minhas licitações"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></a>
+<a class="ic" href="#q" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></a>
+<a class="ic" href="https://wa.me/554531900930" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg></a>
+</aside>
+<main class="corpo">
+<div class="topo">
+<div><small>Painel do assinante</small><h1 id="titulo">Carregando suas licitações…</h1><span class="excl" id="exclusivo" hidden></span></div>
+<div class="pronta" id="pronta" hidden>Suas licitações de hoje estão prontas</div>
+</div>
+
 <div id="area" hidden>
+<nav class="tls" id="tls" aria-label="Atalhos"></nav>
 <div class="filtros">
 <input id="q" type="search" placeholder="Buscar: papel, limpeza, Cascavel, pneus...">
 <select id="so"><option value="">Últimos 7 dias</option><option value="1">Só as novas de hoje</option></select>
@@ -49,12 +68,15 @@ footer{text-align:center;font-size:12px;color:#777;padding:0 16px 30px}
 <select id="vmax"><option value="">Qualquer valor</option><option value="80000">Até R$ 80 mil</option><option value="500000">Até R$ 500 mil</option><option value="1000000">Até R$ 1 milhão</option><option value="5000000">Até R$ 5 milhões</option></select>
 <select id="ord"><option value="v">Maior valor primeiro</option><option value="p">Prazo mais próximo</option><option value="m">Menor valor primeiro</option></select>
 </div>
+<div class="dica" id="dica" hidden>Cada licitação tem o botão <b>Ver edital</b>, que abre o edital oficial no portal do órgão.</div>
 <div class="cont" id="cont"></div>
 <div class="lista" id="lista"></div>
 <button class="mais" id="mais" hidden>Ver mais</button>
 </div>
 <div class="aviso" id="aviso" hidden></div>
-<footer>Edital no Zap · Lista exclusiva do assinante. Fonte: PNCP.</footer>
+<footer>Edital no Zap · Painel exclusivo do assinante. Fonte: PNCP.</footer>
+</main>
+</div>
 <script>
 const SUPABASE_URL = 'https://reuvkdejtvgbnrojywyz.supabase.co';
 const CHAVE_PUBLICA = 'sb_publishable_eGu_DNazIcjZINWa1IvnKw_AZI4aT7k';
@@ -63,6 +85,27 @@ const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 const brl = v => v ? 'R$ ' + Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : 'Valor não informado';
 const data = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) + (s.length > 10 ? ', ' + s.slice(11, 16) : '') : 'ver edital';
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SV = {
+  lista: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  busca: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  uf: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  valor: '<path d="M12 3v18M16 7.5c0-1.9-1.8-3-4-3s-4 1.1-4 3 1.8 2.6 4 3 4 1.1 4 3-1.8 3-4 3-4-1.1-4-3"/>',
+  hoje: '<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>',
+  sete: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  prazo: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  edital: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
+  zap: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/>'
+};
+const TILES = [
+  ['lista', 'Minhas licitações'], ['busca', 'Buscar por palavra'], ['uf', 'Filtrar por estado'],
+  ['valor', 'Filtrar por valor'], ['hoje', 'Novas de hoje'], ['sete', 'Últimos 7 dias'],
+  ['prazo', 'Prazos da proposta'], ['edital', 'Edital oficial'], ['zap', 'Falar no WhatsApp']
+];
+const EXEMPLO = [
+  { objeto: 'Aquisição de uniformes escolares', orgao: 'Prefeitura Municipal', municipio: "Itapejara d'Oeste", uf: 'PR', modalidade: 'Pregão eletrônico', valor: 50375.70, enc: '2027-01-19', nova: true, link: '' },
+  { objeto: 'Fornecimento de água mineral', orgao: 'Prefeitura Municipal', municipio: 'Rosário do Catete', uf: 'SE', modalidade: 'Pregão eletrônico', valor: 317148.20, enc: '2027-01-07', nova: true, link: '' },
+  { objeto: 'Material de limpeza', orgao: 'Órgão federal', municipio: 'Brasília', uf: 'DF', modalidade: 'Pregão eletrônico', valor: 76570.45, enc: '2027-01-07', nova: false, link: '' }
+];
 function dispositivo() {
   try {
     let d = localStorage.getItem('ez_disp');
@@ -76,6 +119,13 @@ function erro(msg) {
   $('aviso').innerHTML = esc(msg) + '<br><br><a href="/cadastro.html">Assinar o Edital no Zap →</a>';
 }
 let D = [], filtrados = [], mostrados = 0;
+function marcar() {
+  const so = $('so').value, ord = $('ord').value;
+  document.querySelectorAll('.tl[data-k]').forEach(b => {
+    const k = b.dataset.k;
+    b.setAttribute('aria-pressed', (k === 'hoje' && so === '1') || (k === 'sete' && so === '') || (k === 'prazo' && ord === 'p'));
+  });
+}
 function filtrar() {
   const q = norm($('q').value).split(/\s+/).filter(Boolean), uf = $('uf').value, vm = +$('vmax').value || 0, o = $('ord').value, so = $('so').value;
   filtrados = D.filter(r => (!so || r.nova) && (!uf || r.uf === uf) && (!vm || (r.valor > 0 && r.valor <= vm)) && q.every(p => r.busca.includes(p)));
@@ -83,19 +133,31 @@ function filtrar() {
   else if (o === 'm') filtrados.sort((a, b) => (a.valor || 9e15) - (b.valor || 9e15));
   else filtrados.sort((a, b) => (b.valor || 0) - (a.valor || 0));
   $('cont').textContent = filtrados.length.toLocaleString('pt-BR') + ' licitações encontradas';
-  $('lista').innerHTML = ''; mostrados = 0; mais();
+  $('lista').innerHTML = ''; mostrados = 0; mais(); marcar();
 }
 function mais() {
   $('lista').insertAdjacentHTML('beforeend', filtrados.slice(mostrados, mostrados + 50).map(r => {
     const link = r.link ? (r.link.startsWith('http') ? r.link : 'https://' + r.link) : '';
-    return `<div class="card"><div class="v">${brl(r.valor)}${r.nova ? '<span class="nova">nova hoje</span>' : ''}</div><div class="o">${esc(r.objeto)}</div><div class="m">🏛️ ${esc(r.orgao)}<br>📍 ${esc(r.municipio)}/${esc(r.uf)} · ${esc(r.modalidade)}<br>⏰ Propostas até: ${data(r.enc)}</div>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver edital →</a>` : ''}</div>`;
+    return `<div class="card"><div class="o">${esc(r.objeto)}${r.nova ? '<span class="nova">NOVA</span>' : ''}</div><div class="v">${brl(r.valor)}</div><div class="m">${esc(r.orgao)}<br>${esc(r.municipio)}/${esc(r.uf)} · ${esc(r.modalidade)}</div><div class="p">até ${data(r.enc)}</div>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver edital →</a>` : ''}</div>`;
   }).join(''));
   mostrados += 50;
   $('mais').hidden = mostrados >= filtrados.length;
 }
+function irPara(el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function atalho(k) {
+  if (k === 'lista') { $('q').value = ''; $('uf').value = ''; $('vmax').value = ''; filtrar(); irPara($('cont')); }
+  else if (k === 'busca') { $('q').focus(); }
+  else if (k === 'uf') { $('uf').focus(); }
+  else if (k === 'valor') { $('vmax').focus(); }
+  else if (k === 'hoje') { $('so').value = '1'; filtrar(); irPara($('cont')); }
+  else if (k === 'sete') { $('so').value = ''; filtrar(); irPara($('cont')); }
+  else if (k === 'prazo') { $('ord').value = 'p'; filtrar(); irPara($('cont')); }
+  else if (k === 'edital') { $('dica').hidden = false; irPara($('dica')); }
+}
 async function iniciar() {
   const token = location.hash.slice(1);
-  if (token.length < 20) return erro('Este link não é válido. O link da sua lista chega todo dia útil às 7h30 no WhatsApp.');
+  if (token === 'exemplo') return mostrar({ nome: 'Carla', whats: '0000', itens: EXEMPLO });
+  if (token.length < 20) return erro('Este link não é válido. O link do seu painel chega todo dia útil às 7h30 no WhatsApp.');
   let r;
   try {
     const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/lista_do_link', {
@@ -106,13 +168,22 @@ async function iniciar() {
     r = await resp.json();
   } catch (_) { return erro('Sem conexão. Tente de novo em instantes.'); }
   if (!r || r.erro) return erro((r && r.erro) || 'Não foi possível abrir a lista.');
+  mostrar(r);
+}
+function mostrar(r) {
   D = (r.itens || []).map(x => ({ ...x, busca: norm([x.objeto, x.orgao, x.municipio, x.uf].join(' ')) }));
-  const novas = D.filter(x => x.nova).length;
-  $('titulo').innerHTML = `${esc(r.nome ? r.nome + ', aqui' : 'Aqui')} estão as <span>${novas.toLocaleString('pt-BR')} novas</span> de hoje`;
-  $('sub').textContent = `${D.length.toLocaleString('pt-BR')} licitações do seu ramo ainda abertas, dos últimos 7 dias.`;
+  const h = new Date().getHours();
+  const saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  $('titulo').textContent = `${saud}${r.nome ? ', ' + r.nome : ''}!`;
+  $('pronta').hidden = false;
   $('exclusivo').hidden = false;
-  $('exclusivo').textContent = `🔒 Lista exclusiva de ${r.nome || 'assinante'} · WhatsApp final ${r.whats || ''} · não compartilhe`;
+  $('exclusivo').textContent = `🔒 Painel exclusivo de ${r.nome || 'assinante'} · WhatsApp final ${r.whats || ''} · não compartilhe`;
+  $('tls').innerHTML = TILES.map(([k, n]) => k === 'zap'
+    ? `<a class="tl" href="https://wa.me/554531900930" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${SV[k]}</svg>${n}</a>`
+    : `<button type="button" class="tl" data-k="${k}"><svg viewBox="0 0 24 24">${SV[k]}</svg>${n}</button>`).join('');
+  $('tls').addEventListener('click', e => { const b = e.target.closest('button.tl'); if (b) atalho(b.dataset.k); });
   [...new Set(D.map(x => x.uf).filter(Boolean))].sort().forEach(u => $('uf').add(new Option(u, u)));
+  if (D.some(x => x.nova)) $('so').value = '1';
   $('area').hidden = false;
   ['q', 'so', 'uf', 'vmax', 'ord'].forEach(id => $(id).addEventListener('input', filtrar));
   $('mais').addEventListener('click', mais);
