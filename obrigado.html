@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Falta pouco · Edital no Zap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--lima:#D4F53C;--preto:#161616}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--preto);background:var(--lima);line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 48px}
+.marca{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;text-decoration:none;color:inherit}
+.ez{width:42px;height:34px;background:var(--preto);color:var(--lima);border-radius:17px 17px 17px 5px;display:flex;align-items:center;justify-content:center;font-size:18px;padding-bottom:3px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:22px 0 6px}
+.passo{background:#fff;border:2px solid var(--preto);border-radius:16px;padding:16px;margin-top:14px}
+.passo h2{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:0 0 4px}
+.passo p{margin:0 0 12px;font-size:15px}
+.btn{display:block;text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;background:var(--preto);color:var(--lima);border-radius:999px;padding:16px;text-decoration:none}
+.btn.zap{background:#1F8F4E;color:#fff}
+.feito{opacity:.55}
+.nota{font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="marca" href="/"><span class="ez">ez</span>Edital no Zap</a>
+<h1 id="titulo">Falta pouco!</h1>
+<p>Cadastro recebido. Agora são só 2 passos.</p>
+
+<div class="passo" id="p1">
+<h2>1. Pagar no Mercado Pago</h2>
+<p id="txt-pag">Abre numa nova aba. Depois de pagar, volte para esta página.</p>
+<a class='btn' href='/cadastro' id='btn-pagar' rel='noopener' target='_blank'>Ir para o pagamento →</a>
+</div>
+
+<div class="passo" id="p2">
+<h2>2. Avisar no WhatsApp</h2>
+<p>Mande a mensagem pronta para o Edital no Zap. É assim que ativamos o seu envio e você salva o nosso número.</p>
+<a class="btn zap" id="btn-zap" href="https://wa.me/554531900930">Abrir o WhatsApp ✓</a>
+</div>
+
+<p class="nota">As licitações chegam nos dias úteis, às 7h30. Dúvidas: WhatsApp (45) 3190-0930.</p>
+</div>
+<script>
+const NOMES = { mensal:'Mensal', completo:'Mensal Completo', trimestral:'Trimestral', trimestral_completo:'Trimestral Completo', anual:'Anual', anual_completo:'Anual Completo', fundador:'Fundador' };
+function ler(chave) { try { return sessionStorage.getItem(chave) || localStorage.getItem(chave); } catch (_) { return null; } }
+let d = {};
+try { d = JSON.parse(ler('ez_cadastro') || '{}'); } catch (_) {}
+const q = new URLSearchParams(location.search);
+// Volta do Mercado Pago depois de pagar (URL de retorno configurada nos planos e links)
+const voltouPago = q.get('pago') === '1' || ['approved', 'authorized'].includes(q.get('status') || q.get('collection_status') || '') || q.has('preapproval_id');
+const pagar = document.getElementById('btn-pagar'), zap = document.getElementById('btn-zap');
+if (d.link) pagar.href = d.link;
+const texto = 'Olá! Acabei de fazer o cadastro e o pagamento do Edital no Zap.' +
+  (d.nome ? '\nNome: ' + d.nome : '') +
+  (d.plano ? '\nPlano: ' + (NOMES[d.plano] || d.plano) + (d.forma === 'avulso' ? ' (Pix/à vista)' : ' (cartão)') : '') +
+  (d.segmentos ? '\nSegmentos: ' + d.segmentos : '') +
+  '\nPode ativar o meu envio?';
+const linkZap = 'https://wa.me/554531900930?text=' + encodeURIComponent(texto);
+zap.href = linkZap;
+function irProZap() {
+  document.getElementById('p1').classList.add('feito');
+  document.getElementById('titulo').textContent = 'Pagamento feito! Abrindo o WhatsApp...';
+  document.getElementById('p2').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => { location.href = linkZap; }, 1200);
+}
+if (voltouPago) {
+  document.getElementById('p1').hidden = true;
+  irProZap();
+}
+pagar.addEventListener('click', () => {
+  try { sessionStorage.setItem('ez_pagou', '1'); localStorage.setItem('ez_pagou', '1'); } catch (_) {}
+});
+// Se a pessoa pagou na outra aba e voltou para esta, abre o WhatsApp sozinho.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && ler('ez_pagou') && !voltouPago) irProZap();
+});
+</script>
+</body>
+</html>
