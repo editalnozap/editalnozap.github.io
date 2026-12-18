@@ -27,7 +27,7 @@ a{color:inherit}
 .tl svg{width:26px;height:26px;stroke:var(--preto);fill:none;stroke-width:1.6}
 .tl:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--preto);outline-offset:2px}
 .filtros{position:sticky;top:0;z-index:2;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:12px;display:grid;gap:8px;grid-template-columns:2fr 1fr 1fr 1fr 1fr}
-.filtros input,.filtros select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;min-height:44px}
+.filtros input,.filtros select{width:100%;font:inherit;font-size:16px;padding:10px 8px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;min-height:44px}
 .cont{padding:12px 4px;font-size:14px;color:var(--sub)}
 .dica{font-size:13px;color:var(--sub);background:#fff;border:1px dashed var(--linha);border-radius:10px;padding:10px 12px;margin-top:10px}
 .lista{display:grid;gap:10px}
@@ -66,10 +66,10 @@ footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
 <nav class="tls" id="tls" aria-label="Atalhos"></nav>
 <div class="filtros">
 <input id="q" type="search" placeholder="Buscar: papel, limpeza, Cascavel, pneus...">
-<select id="so"><option value="">Últimos 7 dias</option><option value="1">Só as novas de hoje</option><option value="f">★ Minhas licitações</option></select>
-<select id="uf"><option value="">Todos os estados</option></select>
-<select id="vmax"><option value="">Qualquer valor</option><option value="80000">Até R$ 80 mil</option><option value="500000">Até R$ 500 mil</option><option value="1000000">Até R$ 1 milhão</option><option value="5000000">Até R$ 5 milhões</option></select>
-<select id="ord"><option value="v">Maior valor primeiro</option><option value="p">Prazo mais próximo</option><option value="m">Menor valor primeiro</option></select>
+<select id="so"><option value="">Últimos 7 dias</option><option value="1">Novas de hoje</option><option value="f">★ Minhas</option></select>
+<select id="uf"><option value="">Estado: todos</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select>
+<select id="vmax"><option value="">Valor: qualquer</option><option value="80000">Até R$ 80 mil</option><option value="500000">Até R$ 500 mil</option><option value="1000000">Até R$ 1 milhão</option><option value="5000000">Até R$ 5 milhões</option></select>
+<select id="ord"><option value="v">Maior valor</option><option value="p">Prazo mais próximo</option><option value="m">Menor valor</option></select>
 </div>
 <div class="dica" id="dica" hidden>Cada licitação tem o botão <b>Ver edital</b>, que abre o edital oficial no portal do órgão.</div>
 <div class="cont" id="cont"></div>
@@ -105,9 +105,9 @@ const TILES = [
   ['prazo', 'Prazos da proposta'], ['edital', 'Edital oficial'], ['zap', 'Falar no WhatsApp']
 ];
 const EXEMPLO = [
-  { id: 'ex1', fav: true, objeto: 'Aquisição de uniformes escolares', orgao: 'Prefeitura Municipal', municipio: "Itapejara d'Oeste", uf: 'PR', modalidade: 'Pregão eletrônico', valor: 50375.70, enc: '2027-01-19', nova: true, link: '' },
-  { id: 'ex2', objeto: 'Fornecimento de água mineral', orgao: 'Prefeitura Municipal', municipio: 'Rosário do Catete', uf: 'SE', modalidade: 'Pregão eletrônico', valor: 317148.20, enc: '2027-01-07', nova: true, link: '' },
-  { id: 'ex3', objeto: 'Material de limpeza', orgao: 'Órgão federal', municipio: 'Brasília', uf: 'DF', modalidade: 'Pregão eletrônico', valor: 76570.45, enc: '2027-01-07', nova: false, link: '' }
+  { id: 'ex1', fav: true, objeto: 'Aquisição de uniformes escolares', orgao: "Prefeitura Municipal de Itapejara d'Oeste", municipio: "Itapejara d'Oeste", uf: 'PR', modalidade: 'Pregão eletrônico', valor: 50375.70, enc: '2027-01-19', nova: true, link: 'https://pncp.gov.br/app/editais' },
+  { id: 'ex2', objeto: 'Fornecimento de água mineral', orgao: 'Prefeitura Municipal de Rosário do Catete', municipio: 'Rosário do Catete', uf: 'SE', modalidade: 'Pregão eletrônico', valor: 317148.20, enc: '2027-01-07', nova: true, link: 'https://pncp.gov.br/app/editais' },
+  { id: 'ex3', objeto: 'Material de limpeza', orgao: 'Órgão federal', municipio: 'Brasília', uf: 'DF', modalidade: 'Pregão eletrônico', valor: 76570.45, enc: '2027-01-07', nova: false, link: 'https://pncp.gov.br/app/editais' }
 ];
 function dispositivo() {
   try {
@@ -205,7 +205,6 @@ function mostrar(r) {
     ? `<a class="tl" href="https://wa.me/554531900930" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">${SV[k]}</svg>${n}</a>`
     : `<button type="button" class="tl" data-k="${k}"><svg viewBox="0 0 24 24">${SV[k]}</svg>${n}</button>`).join('');
   $('tls').addEventListener('click', e => { const b = e.target.closest('button.tl'); if (b) atalho(b.dataset.k); });
-  [...new Set(D.map(x => x.uf).filter(Boolean))].sort().forEach(u => $('uf').add(new Option(u, u)));
   if (D.some(x => x.nova)) $('so').value = '1';
   $('area').hidden = false;
   ['q', 'so', 'uf', 'vmax', 'ord'].forEach(id => $(id).addEventListener('input', filtrar));
