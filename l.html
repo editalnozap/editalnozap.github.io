@@ -172,9 +172,7 @@ async function iniciar() {
 }
 function mostrar(r) {
   D = (r.itens || []).map(x => ({ ...x, busca: norm([x.objeto, x.orgao, x.municipio, x.uf].join(' ')) }));
-  const h = new Date().getHours();
-  const saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-  $('titulo').textContent = `${saud}${r.nome ? ', ' + r.nome : ''}!`;
+  $('titulo').textContent = `Bom dia${r.nome ? ', ' + r.nome : ''}!`;
   $('pronta').hidden = false;
   $('exclusivo').hidden = false;
   $('exclusivo').textContent = `🔒 Painel exclusivo de ${r.nome || 'assinante'} · WhatsApp final ${r.whats || ''} · não compartilhe`;
