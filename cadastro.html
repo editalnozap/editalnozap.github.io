@@ -195,6 +195,8 @@ const ehEmpresa = p => p.startsWith('empresa');
 const f = document.getElementById('f'), erro = document.getElementById('erro'), estados = document.getElementById('estados');
 const p = new URLSearchParams(location.search).get('plano');
 if (p && LINKS[p]) f.querySelector('input[name=plano][value=' + p + ']').checked = true;
+const sg = new URLSearchParams(location.search).get('seg');
+if (sg) { const cb = [...f.querySelectorAll('input[name=seg]')].find(x => x.value === sg); if (cb) cb.checked = true; }
 f.querySelectorAll('input[name=onde]').forEach(r => r.addEventListener('change', () => { estados.hidden = f.onde.value !== 'estados'; }));
 f.querySelectorAll('input[name=seg]').forEach(c => c.addEventListener('change', () => {
   const n = f.querySelectorAll('input[name=seg]:checked').length;
