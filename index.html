@@ -51,6 +51,8 @@ nav .btn{min-height:46px;padding:0 22px;font-size:16px}
 .fone3d .tela{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:#000}
 .fone3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s,transform .9s}
 .fone3d img.on{opacity:1;transform:none}
+#vivo{position:absolute;top:0;left:0;width:390px;height:844px;border:0;transform-origin:0 0;opacity:0;transition:opacity .6s;pointer-events:none;background:#F5F6F4}
+#vivo.on{opacity:1}
 .fone3d .ilha{position:absolute;top:16px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:16px;background:#000;z-index:2}
 .toque{position:absolute;z-index:3;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(212,245,60,.55);box-shadow:0 0 0 0 rgba(212,245,60,.6);opacity:0;pointer-events:none}
 .toque.on{animation:toque 1s ease-out}
@@ -82,8 +84,7 @@ nav .btn{min-height:46px;padding:0 22px;font-size:16px}
 <div class="fone3d" id="f3d"><div class="tela"><span class="ilha"></span>
 <img class="on" src="img/lock.webp" alt="Aviso do Edital no Zap às 7h30 na tela do celular">
 <img src="img/chat.webp" alt="Mensagem no WhatsApp com o link exclusivo" loading="lazy">
-<img src="img/lista.webp" alt="Painel com as licitações do dia" loading="lazy">
-<img src="img/rz1.webp" alt="Resumo do edital feito por IA" loading="lazy">
+<iframe id="vivo" src="l.html#exemplo" title="Painel do Edital no Zap com licitações reais de hoje" tabindex="-1" aria-hidden="true"></iframe>
 <span class="toque" id="toque"></span></div></div>
 <ol class="etapas" id="etapas">
 <li><button type="button" class="on" data-i="0"><i></i>Aviso às 7h30</button></li>
@@ -332,15 +333,25 @@ document.querySelectorAll('.pl').forEach(el=>{
 });
 
 // celular do topo: o fluxo real, tocando sozinho
-const f3d=document.getElementById('f3d'),tel=f3d.querySelectorAll('img'),bts=document.querySelectorAll('#etapas button'),toque=document.getElementById('toque');
-const DUR=[3200,2800,3200,4600],TOQUES=[[50,42],[45,37.6],[29,31],null];
+const f3d=document.getElementById('f3d'),tel=f3d.querySelectorAll('img'),bts=document.querySelectorAll('#etapas button'),toque=document.getElementById('toque'),vivo=document.getElementById('vivo');
+const DUR=[3200,2800,3400,5200],TOQUES=[[50,42],[45,37.6],null,null];
+new ResizeObserver(()=>{vivo.style.transform='scale('+(vivo.parentElement.clientWidth/390)+')';}).observe(vivo.parentElement);
 let at_=0,tm=0;
+function painel(){try{return vivo.contentWindow}catch(_){return null}}
+function toca(x,y){toque.style.left=x+'%';toque.style.top=y+'%';toque.classList.remove('on');void toque.offsetWidth;toque.classList.add('on');}
 function vai(i,auto){
-  at_=i;tel.forEach((im,k)=>im.classList.toggle('on',k===i));
+  at_=i;tel.forEach((im,k)=>im.classList.toggle('on',k===i));vivo.classList.toggle('on',i>=2);
   bts.forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('feito',k<i);b.style.setProperty('--dur',DUR[k]+'ms');});
+  const w=painel();
+  try{
+    if(w&&i<3&&w.fecharResumo)w.fecharResumo();
+    if(w&&i===2){const c=w.document.querySelector('.card,article');if(c)w.scrollTo(0,c.getBoundingClientRect().top+w.scrollY-70);}
+    if(w&&i===3){const r=[...w.document.querySelectorAll('button')].find(b=>/Resumo do edital/.test(b.textContent));if(r){const b=r.getBoundingClientRect();r.click();}}
+  }catch(_){}
   clearTimeout(tm);if(calmo.matches)return;
   const t=TOQUES[i];
-  if(t)setTimeout(()=>{toque.style.left=t[0]+'%';toque.style.top=t[1]+'%';toque.classList.remove('on');void toque.offsetWidth;toque.classList.add('on');},DUR[i]-1000);
+  if(t)setTimeout(()=>toca(t[0],t[1]),DUR[i]-1000);
+  if(i===2)setTimeout(()=>{try{const r=[...painel().document.querySelectorAll('button')].find(b=>/Resumo do edital/.test(b.textContent));if(r){const b=r.getBoundingClientRect(),k=vivo.parentElement.clientWidth/390,H=vivo.parentElement.clientHeight;toca((b.left+b.width/2)*k/vivo.parentElement.clientWidth*100,(b.top+b.height/2)*k/H*100);}}catch(_){}},DUR[2]-1000);
   tm=setTimeout(()=>vai((i+1)%4,true),DUR[i]);
 }
 bts.forEach(b=>b.addEventListener('click',()=>vai(+b.dataset.i)));

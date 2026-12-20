@@ -207,7 +207,7 @@ async function abrirResumo(id) {
   $('rze').href = link || '#'; $('rze').hidden = !link;
   $('rzc').innerHTML = '<p>Carregando o resumo…</p>';
   $('rz').hidden = false; document.body.style.overflow = 'hidden';
-  if (TOKEN === 'exemplo' || !TOKEN || TOKEN.length < 20) { $('rzs').textContent = 'Exemplo real: gestão de combustíveis · Nova Olinda/TO'; $('rzc').innerHTML = '<p class="sub">Neste exemplo, todo botão mostra o resumo real de um edital de Nova Olinda/TO. No seu painel, cada licitação tem o resumo do próprio edital.</p>' + rzHtml(RZ_EXEMPLO); return; }
+  if ((TOKEN === 'exemplo' && String(id).startsWith('ex')) || !TOKEN || (TOKEN !== 'exemplo' && TOKEN.length < 20)) { $('rzs').textContent = 'Exemplo real: gestão de combustíveis · Nova Olinda/TO'; $('rzc').innerHTML = '<p class="sub">Neste exemplo, todo botão mostra o resumo real de um edital de Nova Olinda/TO. No seu painel, cada licitação tem o resumo do próprio edital.</p>' + rzHtml(RZ_EXEMPLO); return; }
   $('rzc').innerHTML = '<p>Lendo o edital e preparando o resumo… isso leva de 20 a 40 segundos na primeira vez.</p>';
   try {
     let j = null;
@@ -271,7 +271,19 @@ function atalho(k) {
 }
 async function iniciar() {
   const token = location.hash.slice(1); TOKEN = token;
-  if (token === 'exemplo') return mostrar({ nome: 'Carla', whats: '0000', itens: EXEMPLO });
+  if (token === 'exemplo') {
+    // demonstração do site: licitações reais abertas hoje, escolhidas sozinhas todo dia
+    try {
+      const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/exemplo_painel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA, Authorization: 'Bearer ' + CHAVE_PUBLICA },
+        body: '{}'
+      });
+      const r = await resp.json();
+      if (r && Array.isArray(r.itens) && r.itens.length >= 2) return mostrar(r);
+    } catch (_) {}
+    return mostrar({ nome: 'Carla', whats: '0000', itens: EXEMPLO });
+  }
   if (token.length < 20) return erro('Este link não é válido. O link do seu painel chega todo dia útil às 7h30 no WhatsApp.');
   let r;
   try {
