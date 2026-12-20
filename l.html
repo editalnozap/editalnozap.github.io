@@ -211,15 +211,21 @@ async function abrirResumo(id) {
   $('rzc').innerHTML = '<p>Lendo o edital e preparando o resumo… isso leva de 20 a 40 segundos na primeira vez.</p>';
   try {
     let j = null;
-    for (let t = 0; t < 2; t++) {
-      const resp = await fetch(SUPABASE_URL + '/functions/v1/resumo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA },
-        body: JSON.stringify({ p_token: TOKEN, p_disp: dispositivo(), p_lic: id })
-      });
-      j = await resp.json();
-      if (!j || j.status !== 'preparando') break;
+    const fim = Date.now() + 45000;
+    while (true) {
+      try {
+        const resp = await fetch(SUPABASE_URL + '/functions/v1/resumo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA },
+          body: JSON.stringify({ p_token: TOKEN, p_disp: dispositivo(), p_lic: id })
+        });
+        j = await resp.json();
+      } catch (e) { j = null; }
+      const deNovo = !j || (!j.erro && (!j.status || j.status === 'preparando'));
+      if (!deNovo || Date.now() > fim || $('rz').hidden) break;
+      await new Promise(r => setTimeout(r, 2500));
     }
+    if (j && !j.erro && !j.status) j = { status: 'preparando' };
     if (!j || j.erro) throw new Error((j && j.erro) || '');
     if ($('rz').hidden) return;
     if (j.status === 'ok') $('rzc').innerHTML = rzHtml(j.resumo);
