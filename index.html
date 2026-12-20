@@ -51,6 +51,23 @@ nav .btn{min-height:46px;padding:0 22px;font-size:16px}
 .fone3d .tela{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:#000}
 .fone3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s,transform .9s}
 .fone3d img.on{opacity:1;transform:none}
+.fone3d .tl{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.fone3d .tl.on{opacity:1}
+.lk{background:linear-gradient(170deg,#2a3410,#0e0e0e 70%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:16% 5% 0;font-family:Inter,sans-serif}
+.lk .d{font-size:clamp(11px,1.1vw,15px);opacity:.85;margin-top:8%}
+.lk .h{font:700 clamp(44px,5vw,70px)/1 'Space Grotesk',sans-serif;margin:2% 0 12%}
+.nt{display:flex;gap:9px;background:rgba(255,255,255,.93);color:#161616;border-radius:16px;padding:10px 11px;width:100%;text-align:left}
+.nt .ez,.wh .ez{width:30px;height:25px;font-size:12px;border-radius:12px 12px 12px 4px;flex:none}
+.nt b{display:flex;justify-content:space-between;font-size:11px}.nt i{font-style:normal;color:#777;font-weight:400}
+.nt p{margin:3px 0 0;font-size:11px;line-height:1.35}
+.wa{background:#ECE5DD;display:flex;flex-direction:column;font-family:Inter,sans-serif;color:#161616}
+.wh{display:flex;gap:9px;align-items:center;background:#075E54;color:#fff;padding:16% 5% 4%}
+.wh b{display:block;font-size:13px}.wh small{font-size:10px;opacity:.8}
+.wb{padding:6%}
+.bl{background:#fff;border-radius:4px 12px 12px 12px;padding:10px 11px 6px;font-size:12px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bl p{margin:0 0 7px}
+.bl a{display:block;color:#0b7bd1;font-weight:600;border-top:1px solid #eee;padding-top:7px}
+.bl small{display:block;text-align:right;font-size:9px;color:#888;margin-top:4px}
 #vivo{position:absolute;top:0;left:0;width:390px;height:844px;border:0;transform-origin:0 0;opacity:0;transition:opacity .6s;pointer-events:none;background:#F5F6F4}
 #vivo.on{opacity:1}
 .fone3d .ilha{position:absolute;top:16px;left:50%;width:96px;height:28px;margin-left:-48px;border-radius:16px;background:#000;z-index:2}
@@ -82,8 +99,10 @@ nav .btn{min-height:46px;padding:0 22px;font-size:16px}
 </div>
 <div class="hv">
 <div class="fone3d" id="f3d"><div class="tela"><span class="ilha"></span>
-<img class="on" src="img/lock.webp" alt="Aviso do Edital no Zap às 7h30 na tela do celular">
-<img src="img/chat.webp" alt="Mensagem no WhatsApp com o link exclusivo" loading="lazy">
+<div class="tl on lk" role="img" aria-label="Tela de bloqueio com o aviso do Edital no Zap às 7h30"><span class="d" id="dia">segunda-feira</span><span class="h">7:30</span>
+<div class="nt"><span class="ez">ez</span><div><b>Edital no Zap <i>agora</i></b><p>Bom dia! Saíram licitações novas nos seus segmentos, abertas para proposta. Toque para ver.</p></div></div></div>
+<div class="tl wa" role="img" aria-label="Conversa no WhatsApp com o link exclusivo do painel"><div class="wh"><span class="ez">ez</span><div><b>Edital no Zap</b><small>Conta comercial</small></div></div>
+<div class="wb"><div class="bl"><p>Bom dia! ☀️ Saíram licitações novas nos seus segmentos, todas abertas para proposta.</p><p>Cada uma já tem o <b>resumo do edital</b> pronto.</p><a id="walink">Ver as licitações de hoje →</a><small>07:30</small></div></div></div>
 <iframe id="vivo" src="l.html#exemplo" title="Painel do Edital no Zap com licitações reais de hoje" tabindex="-1" aria-hidden="true"></iframe>
 <span class="toque" id="toque"></span></div></div>
 <ol class="etapas" id="etapas">
@@ -333,8 +352,9 @@ document.querySelectorAll('.pl').forEach(el=>{
 });
 
 // celular do topo: o fluxo real, tocando sozinho
-const f3d=document.getElementById('f3d'),tel=f3d.querySelectorAll('img'),bts=document.querySelectorAll('#etapas button'),toque=document.getElementById('toque'),vivo=document.getElementById('vivo');
-const DUR=[3200,2800,3400,5200],TOQUES=[[50,42],[45,37.6],null,null];
+const f3d=document.getElementById('f3d'),tel=f3d.querySelectorAll('.tl'),bts=document.querySelectorAll('#etapas button'),toque=document.getElementById('toque'),vivo=document.getElementById('vivo');
+const DUR=[3200,2800,3400,5200],TOQUES=[[50,47],[50,52],null,null];
+try{const d=new Date(),w=d.getDay();if(w===0)d.setDate(d.getDate()+1);if(w===6)d.setDate(d.getDate()+2);document.getElementById('dia').textContent=d.toLocaleDateString('pt-BR',{weekday:'long'});}catch(_){}
 new ResizeObserver(()=>{vivo.style.transform='scale('+(vivo.parentElement.clientWidth/390)+')';}).observe(vivo.parentElement);
 let at_=0,tm=0;
 function painel(){try{return vivo.contentWindow}catch(_){return null}}
@@ -350,7 +370,8 @@ function vai(i,auto){
   }catch(_){}
   clearTimeout(tm);if(calmo.matches)return;
   const t=TOQUES[i];
-  if(t)setTimeout(()=>toca(t[0],t[1]),DUR[i]-1000);
+  if(i===1)setTimeout(()=>{const a=document.getElementById('walink').getBoundingClientRect(),p=vivo.parentElement.getBoundingClientRect();toca((a.left+a.width/2-p.left)/p.width*100,(a.top+a.height/2-p.top)/p.height*100);},DUR[1]-1000);
+  else if(t)setTimeout(()=>toca(t[0],t[1]),DUR[i]-1000);
   if(i===2)setTimeout(()=>{try{const r=[...painel().document.querySelectorAll('button')].find(b=>/Resumo do edital/.test(b.textContent));if(r){const b=r.getBoundingClientRect(),k=vivo.parentElement.clientWidth/390,H=vivo.parentElement.clientHeight;toca((b.left+b.width/2)*k/vivo.parentElement.clientWidth*100,(b.top+b.height/2)*k/H*100);}}catch(_){}},DUR[2]-1000);
   tm=setTimeout(()=>vai((i+1)%4,true),DUR[i]);
 }
