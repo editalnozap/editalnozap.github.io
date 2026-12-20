@@ -53,6 +53,17 @@ footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
 @media(max-width:1000px){.tls{grid-template-columns:repeat(3,minmax(0,1fr))}.filtros{grid-template-columns:1fr 1fr}.filtros input{grid-column:1/-1}}
 @media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}.lat{flex-direction:row;height:auto;position:static;padding:10px 14px;justify-content:space-between}.lat a.ic{display:none}.card{grid-template-columns:minmax(0,1fr)}.card .v,.card .p{text-align:left}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.card .acoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.card .acoes a{margin-top:0}
+.card .res{background:var(--lima);color:var(--preto);border:0;font:600 14px Inter,sans-serif;border-radius:10px;padding:9px 14px;cursor:pointer}
+#rz{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}#rz[hidden]{display:none}
+#rz .cx{background:#fff;width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px 28px}
+@media(min-width:700px){#rz{align-items:center}#rz .cx{border-radius:20px}}
+#rz h2{font:700 20px/1.2 'Space Grotesk',sans-serif;margin:0 0 4px}#rz .sub{color:var(--sub);font-size:13px;margin:0 0 14px}
+#rz dl{margin:0}#rz dt{font-weight:700;font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin-top:14px}
+#rz dd{margin:4px 0 0;font-size:15px;line-height:1.45}#rz dd ul{margin:0;padding-left:18px}
+#rz .av{background:#FFF4D6;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:16px}
+#rz .bts{display:flex;gap:8px;margin-top:16px}#rz .bts a,#rz .bts button{flex:1;text-align:center;border-radius:12px;padding:12px;font:600 15px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+#rz .bts a{background:var(--preto);color:var(--lima)}#rz .bts button{background:var(--cinza);color:var(--preto)}
 </style>
 </head>
 <body>
@@ -93,6 +104,7 @@ footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
 <footer>Edital no Zap · Painel exclusivo do assinante. Fonte: PNCP.</footer>
 </main>
 </div>
+<div id="rz" hidden role="dialog" aria-modal="true" aria-labelledby="rzt"><div class="cx"><h2 id="rzt">Resumo do edital</h2><p class="sub" id="rzs"></p><div id="rzc"></div><p class="av">Resumo automático feito por IA a partir do edital oficial. Pode conter erros: confira sempre o edital antes de enviar a proposta.</p><div class="bts"><a id="rze" href="#" target="_blank" rel="noopener noreferrer">Ver edital completo →</a><button type="button" id="rzf">Fechar</button></div></div></div>
 <script>
 const SUPABASE_URL = 'https://reuvkdejtvgbnrojywyz.supabase.co';
 const CHAVE_PUBLICA = 'sb_publishable_eGu_DNazIcjZINWa1IvnKw_AZI4aT7k';
@@ -148,14 +160,14 @@ function filtrar() {
   if (o === 'p') filtrados.sort((a, b) => (a.enc || '9') < (b.enc || '9') ? -1 : 1);
   else if (o === 'm') filtrados.sort((a, b) => (a.valor || 9e15) - (b.valor || 9e15));
   else filtrados.sort((a, b) => (b.valor || 0) - (a.valor || 0));
-  $('cont').textContent = so === 'f' && !filtrados.length ? 'Você ainda não salvou nenhuma licitação. Toque na ☆ de uma licitação para guardar aqui. Ela fica salva mesmo nos próximos dias.' : filtrados.length.toLocaleString('pt-BR') + ' licitações encontradas';
+  $('cont').textContent = so === 'f' && !filtrados.length ? 'Você ainda não salvou nenhuma licitação. Toque na ☆ de uma licitação para guardar aqui. Ela fica salva mesmo nos próximos dias.' : filtrados.length.toLocaleString('pt-BR') + (filtrados.length === 1 ? ' licitação encontrada' : ' licitações encontradas');
   $('lista').innerHTML = ''; mostrados = 0; mais(); marcar();
 }
 function mais() {
   $('lista').insertAdjacentHTML('beforeend', filtrados.slice(mostrados, mostrados + 50).map(r => {
     const link = r.link ? (r.link.startsWith('http') ? r.link : 'https://' + r.link) : '';
     const fim = r.enc && AGORA && r.enc < AGORA;
-    return `<div class="card"><div class="o">${r.id ? `<button type="button" class="estrela" data-id="${esc(r.id)}" aria-pressed="${!!r.fav}" aria-label="${r.fav ? 'Remover de Minhas licitações' : 'Salvar em Minhas licitações'}">${r.fav ? '★' : '☆'}</button>` : ''}${esc(r.objeto)}${r.nova ? '<span class="nova">NOVA</span>' : ''}${fim ? '<span class="enc">ENCERRADA</span>' : ''}</div><div class="v">${brl(r.valor)}</div><div class="m">${esc(r.orgao)}<br>${esc(r.municipio)}/${esc(r.uf)} · ${esc(r.modalidade)}</div><div class="p">até ${data(r.enc)}</div>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver edital →</a>` : ''}</div>`;
+    return `<div class="card"><div class="o">${r.id ? `<button type="button" class="estrela" data-id="${esc(r.id)}" aria-pressed="${!!r.fav}" aria-label="${r.fav ? 'Remover de Minhas licitações' : 'Salvar em Minhas licitações'}">${r.fav ? '★' : '☆'}</button>` : ''}${esc(r.objeto)}${r.nova ? '<span class="nova">NOVA</span>' : ''}${fim ? '<span class="enc">ENCERRADA</span>' : ''}</div><div class="v">${brl(r.valor)}</div><div class="m">${esc(r.orgao)}<br>${esc(r.municipio)}/${esc(r.uf)} · ${esc(r.modalidade)}</div><div class="p">até ${data(r.enc)}</div><div class="acoes">${r.id ? `<button type="button" class="res" data-id="${esc(r.id)}">📄 Resumo do edital</button>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver edital →</a>` : ''}</div></div>`;
   }).join(''));
   mostrados += 50;
   $('mais').hidden = mostrados >= filtrados.length;
@@ -179,6 +191,37 @@ async function estrela(b) {
     alertaBreve('Não foi possível salvar agora. Tente de novo.');
   }
 }
+const RZ_CAMPOS = [['objeto','Objeto'],['itens','Principais itens'],['valor','Valor estimado'],['disputa','Data e plataforma da disputa'],['documentos','Documentos de habilitação'],['exigencias','Exigências técnicas'],['entrega','Prazo e local de entrega'],['pagamento','Pagamento'],['garantia','Garantia e multas'],['me_epp','Microempresa e EPP'],['atencao','Pontos de atenção']];
+const RZ_EXEMPLO = { objeto: 'Aquisição de uniformes escolares para a rede municipal.', itens: ['Camisetas manga curta', 'Bermudas e calças de tactel', 'Agasalhos'], valor: 'R$ 50.375,70', disputa: 'Pregão eletrônico, data e plataforma conforme o edital oficial', documentos: ['Contrato social', 'Certidões fiscais e trabalhistas', 'Atestado de capacidade técnica'], exigencias: ['Amostras dos itens, se solicitadas'], entrega: 'Conforme o edital', pagamento: 'Conforme o edital', garantia: 'Conforme o edital', me_epp: 'Conforme o edital', atencao: ['Este é um exemplo ilustrativo'] };
+function rzHtml(d) {
+  return '<dl>' + RZ_CAMPOS.map(([k, n]) => {
+    const v = d && d[k]; if (!v || (Array.isArray(v) && !v.length)) return '';
+    const val = Array.isArray(v) ? '<ul>' + v.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : esc(v);
+    return '<dt>' + n + '</dt><dd>' + val + '</dd>';
+  }).join('') + '</dl>';
+}
+async function abrirResumo(id) {
+  const r = D.find(x => x.id === id); if (!r) return;
+  $('rzs').textContent = (r.objeto || '') + ' · ' + (r.municipio || '') + '/' + (r.uf || '');
+  const link = r.link ? (r.link.startsWith('http') ? r.link : 'https://' + r.link) : '';
+  $('rze').href = link || '#'; $('rze').hidden = !link;
+  $('rzc').innerHTML = '<p>Carregando o resumo…</p>';
+  $('rz').hidden = false; document.body.style.overflow = 'hidden';
+  if (TOKEN === 'exemplo' || !TOKEN || TOKEN.length < 20) { $('rzc').innerHTML = '<p class="sub">Exemplo ilustrativo. No painel de verdade, o resumo vem do edital oficial de cada licitação.</p>' + rzHtml({ ...RZ_EXEMPLO, objeto: r.objeto, valor: brl(r.valor), itens: ['Itens conforme o edital'] }); return; }
+  try {
+    const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/resumo_do_link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA, Authorization: 'Bearer ' + CHAVE_PUBLICA },
+      body: JSON.stringify({ p_token: TOKEN, p_disp: dispositivo(), p_lic: id })
+    });
+    const j = await resp.json();
+    if (!j || j.erro) throw new Error((j && j.erro) || '');
+    if (j.status === 'ok') $('rzc').innerHTML = rzHtml(j.resumo);
+    else if (j.status === 'preparando') $('rzc').innerHTML = '<p>O resumo desta licitação está sendo preparado e fica pronto até o próximo aviso. Enquanto isso, veja o edital completo.</p>';
+    else $('rzc').innerHTML = '<p>Não foi possível ler o edital desta licitação automaticamente (por exemplo, quando ele é uma imagem escaneada). Abra o edital completo.</p>';
+  } catch (e) { $('rzc').innerHTML = '<p>Não foi possível carregar o resumo agora. Tente de novo em instantes.</p>'; }
+}
+function fecharResumo() { $('rz').hidden = true; document.body.style.overflow = ''; }
 const lista = v => (v || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).slice(0, 20);
 async function prefs(salvar) {
   const msg = $('pmsg');
@@ -247,10 +290,14 @@ function mostrar(r) {
   let prefLido = false;
   $('pref').addEventListener('toggle', () => { if ($('pref').open && !prefLido) { prefLido = true; prefs(false); } });
   $('psalvar').addEventListener('click', () => prefs(true));
-  $('lista').addEventListener('click', e => { const b = e.target.closest('.estrela'); if (b) estrela(b); });
+  $('lista').addEventListener('click', e => { const b = e.target.closest('.estrela'); if (b) return estrela(b); const z = e.target.closest('.res'); if (z) abrirResumo(z.dataset.id); });
+  $('rzf').addEventListener('click', fecharResumo);
+  $('rz').addEventListener('click', e => { if (e.target.id === 'rz') fecharResumo(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('rz').hidden) fecharResumo(); });
   filtrar();
 }
 iniciar();
 </script>
+
 </body>
 </html>
