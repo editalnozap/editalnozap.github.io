@@ -192,7 +192,7 @@ async function estrela(b) {
   }
 }
 const RZ_CAMPOS = [['objeto','Objeto'],['itens','Principais itens'],['valor','Valor estimado'],['disputa','Data e plataforma da disputa'],['documentos','Documentos de habilitação'],['exigencias','Exigências técnicas'],['entrega','Prazo e local de entrega'],['pagamento','Pagamento'],['garantia','Garantia e multas'],['me_epp','Microempresa e EPP'],['atencao','Pontos de atenção']];
-const RZ_EXEMPLO = { objeto: 'Aquisição de uniformes escolares para a rede municipal.', itens: ['Camisetas manga curta', 'Bermudas e calças de tactel', 'Agasalhos'], valor: 'R$ 50.375,70', disputa: 'Pregão eletrônico, data e plataforma conforme o edital oficial', documentos: ['Contrato social', 'Certidões fiscais e trabalhistas', 'Atestado de capacidade técnica'], exigencias: ['Amostras dos itens, se solicitadas'], entrega: 'Conforme o edital', pagamento: 'Conforme o edital', garantia: 'Conforme o edital', me_epp: 'Conforme o edital', atencao: ['Este é um exemplo ilustrativo'] };
+const RZ_EXEMPLO = {"objeto": "Contratação de empresa para gerenciamento e controle de abastecimento de combustíveis por meio de sistema informatizado web, cartões magnéticos e rede de postos credenciados para a frota municipal.", "itens": ["Lote Único - Gasolina comum tipo C: 73.600 litros", "Lote Único - Etanol hidratado: 6.600 litros", "Lote Único - Óleo diesel B S-500: 71.000 litros", "Lote Único - Óleo diesel B S-10: 240.000 litros"], "valor": "R$ 2.742.738,00", "disputa": "05/01/2027 às 07h30min (horário de Brasília), no sistema da Bolsa Nacional de Compras - BNC (www.bnc.org.br)", "documentos": ["Habilitação jurídica (Contrato social/estatuto/CCMEI, RG dos administradores e CNPJ)", "Regularidade fiscal perante Fazenda Federal, Estadual e Municipal", "Regularidade perante Seguridade Social, FGTS e CNDT (trabalhista)", "Balanço patrimonial e DRE dos 2 últimos exercícios sociais registrados na Junta Comercial ou via SPED", "Declaração assinada por contador com cálculo dos índices contábeis (LC, LG, SG >= 1,00 e EG <= 1,00) e certidão do CRC", "Certidão negativa de falência ou recuperação extrajudicial/execução patrimonial e declaração de compromissos assumidos"], "exigencias": ["Garantia de proposta de 1% do valor global estimado (R$ 27.427,38) constituída previamente", "Atestado(s) de capacidade técnico-operacional de gerenciamento informatizado de no mínimo 195.600 litros (50% do total)", "Comprovação pela vencedora de rede mínima de postos credenciados autorizados pela ANP nos municípios prioritários em até 5 dias úteis", "Não exige visita técnica", "Não exige amostras"], "entrega": "Implantação em até 5 dias úteis a contar da Ordem de Serviço; fornecimento contínuo durante a vigência contratual de 12 meses na rede credenciada de Nova Olinda/TO e região.", "pagamento": "Mensalmente em até 30 dias após medição, conferência, ateste e liquidação da nota fiscal, apurado pelo preço à vista na bomba com dedução do desconto contratado.", "garantia": "Garantia de proposta de 1% (R$ 27.427,38); isento de garantia contratual; multa moratória de 0,5%/dia (até 10 dias) e multas compensatórias de 10% a 30% do contrato.", "me_epp": "Sem cotas exclusivas (lote único integrado); preferência de desempate ficto e prioridade de contratação regional (até 10% superior ao menor preço) para sediadas em raio de até 331,01 km ou no Estado do Tocantins.", "atencao": ["A garantia de proposta de 1% (R$ 27.427,38) deve obrigatoriamente estar constituída até o prazo-limite de envio das propostas iniciais.", "A proposta inicial e declarações devem ser estritamente anônimas na plataforma sob pena de desclassificação imediata.", "Prazo muito curto de apenas 2 horas (prorrogável por mais 2) para a arrematante enviar a proposta ajustada e os documentos de habilitação após a convocação."]};
 function rzHtml(d) {
   return '<dl>' + RZ_CAMPOS.map(([k, n]) => {
     const v = d && d[k]; if (!v || (Array.isArray(v) && !v.length)) return '';
@@ -207,18 +207,25 @@ async function abrirResumo(id) {
   $('rze').href = link || '#'; $('rze').hidden = !link;
   $('rzc').innerHTML = '<p>Carregando o resumo…</p>';
   $('rz').hidden = false; document.body.style.overflow = 'hidden';
-  if (TOKEN === 'exemplo' || !TOKEN || TOKEN.length < 20) { $('rzc').innerHTML = '<p class="sub">Exemplo ilustrativo. No painel de verdade, o resumo vem do edital oficial de cada licitação.</p>' + rzHtml({ ...RZ_EXEMPLO, objeto: r.objeto, valor: brl(r.valor), itens: ['Itens conforme o edital'] }); return; }
+  if (TOKEN === 'exemplo' || !TOKEN || TOKEN.length < 20) { $('rzs').textContent = 'Exemplo real: gestão de combustíveis · Nova Olinda/TO'; $('rzc').innerHTML = '<p class="sub">Neste exemplo, todo botão mostra o resumo real de um edital de Nova Olinda/TO. No seu painel, cada licitação tem o resumo do próprio edital.</p>' + rzHtml(RZ_EXEMPLO); return; }
+  $('rzc').innerHTML = '<p>Lendo o edital e preparando o resumo… isso leva de 20 a 40 segundos na primeira vez.</p>';
   try {
-    const resp = await fetch(SUPABASE_URL + '/rest/v1/rpc/resumo_do_link', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA, Authorization: 'Bearer ' + CHAVE_PUBLICA },
-      body: JSON.stringify({ p_token: TOKEN, p_disp: dispositivo(), p_lic: id })
-    });
-    const j = await resp.json();
+    let j = null;
+    for (let t = 0; t < 2; t++) {
+      const resp = await fetch(SUPABASE_URL + '/functions/v1/resumo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: CHAVE_PUBLICA },
+        body: JSON.stringify({ p_token: TOKEN, p_disp: dispositivo(), p_lic: id })
+      });
+      j = await resp.json();
+      if (!j || j.status !== 'preparando') break;
+    }
     if (!j || j.erro) throw new Error((j && j.erro) || '');
+    if ($('rz').hidden) return;
     if (j.status === 'ok') $('rzc').innerHTML = rzHtml(j.resumo);
-    else if (j.status === 'preparando') $('rzc').innerHTML = '<p>O resumo desta licitação está sendo preparado e fica pronto até o próximo aviso. Enquanto isso, veja o edital completo.</p>';
-    else $('rzc').innerHTML = '<p>Não foi possível ler o edital desta licitação automaticamente (por exemplo, quando ele é uma imagem escaneada). Abra o edital completo.</p>';
+    else if (j.status === 'preparando') $('rzc').innerHTML = '<p>Muita gente pedindo resumo agora. Toque de novo em "Resumo do edital" daqui a 1 minuto. Enquanto isso, veja o edital completo.</p>';
+    else if (j.status === 'sem_arquivo') $('rzc').innerHTML = '<p>O órgão ainda não publicou o arquivo do edital no PNCP. Assim que publicar, o resumo aparece aqui.</p>';
+    else $('rzc').innerHTML = '<p>Este edital não está em PDF de texto (por exemplo, está em Word ou em outro formato), então não deu para resumir automaticamente. Abra o edital completo.</p>';
   } catch (e) { $('rzc').innerHTML = '<p>Não foi possível carregar o resumo agora. Tente de novo em instantes.</p>'; }
 }
 function fecharResumo() { $('rz').hidden = true; document.body.style.overflow = ''; }
