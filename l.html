@@ -70,35 +70,35 @@ footer{text-align:center;font-size:12px;color:#777;padding:30px 0 0}
 <div class="app">
 <nav class="lat" aria-label="Menu">
 <a class="ez" href="/">ez</a>
-<a class="ic" href="#lista" aria-label="Minhas licitações"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></a>
+<a class="ic" href="#lista" aria-label="Licitações"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></a>
 <a class="ic" href="#q" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></a>
 <a class="ic" href="https://wa.me/554531900930" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg></a>
 </nav>
 <main class="corpo">
 <div class="topo">
 <div><small>Painel do assinante</small><h1 id="titulo">Carregando suas licitações…</h1><span class="excl" id="exclusivo" hidden></span></div>
-<div class="pronta" id="pronta" hidden>Suas licitações de hoje estão prontas</div>
+<button type="button" class="pronta" id="pronta" hidden style="border:0;cursor:pointer;font-family:inherit;color:inherit">Ver as licitações de hoje ↓</button>
 </div>
 
 <div id="area" hidden>
 <nav class="tls" id="tls" aria-label="Atalhos"></nav>
 <div class="filtros">
 <input id="q" type="search" placeholder="Buscar: papel, limpeza, Cascavel, pneus...">
-<select id="so"><option value="">Últimos 7 dias</option><option value="1">Novas de hoje</option><option value="f">★ Minhas</option></select>
+<select id="so"><option value="">Últimos 7 dias</option><option value="1">Novas de hoje</option><option value="f">★ Salvas</option></select>
 <select id="uf"><option value="">Estado: todos</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select>
 <select id="vmax"><option value="">Valor: qualquer</option><option value="80000">Até R$ 80 mil</option><option value="500000">Até R$ 500 mil</option><option value="1000000">Até R$ 1 milhão</option><option value="5000000">Até R$ 5 milhões</option></select>
 <select id="ord"><option value="v">Maior valor</option><option value="p">Prazo mais próximo</option><option value="m">Menor valor</option></select>
 </div>
+<div class="dica" id="dica" hidden>Cada licitação tem o botão <b>Ver edital</b>, que abre o edital oficial no portal do órgão.</div>
+<div class="cont" id="cont"></div>
+<div class="lista" id="lista"></div>
+<button class="mais" id="mais" hidden>Ver mais</button>
 <details class="pref" id="pref"><summary>⚙️ Ajustar o que eu recebo</summary>
 <p>Além dos seus segmentos, escolha palavras que você quer receber e palavras que não quer. Separe por vírgula. Vale a partir do próximo aviso das 7h30.</p>
 <label for="pinc">Quero receber também</label><input id="pinc" placeholder="ex.: asfalto, cimento, pneus" autocomplete="off">
 <label for="pexc">Não quero receber</label><input id="pexc" placeholder="ex.: locação, curso, leilão" autocomplete="off">
 <button type="button" id="psalvar">Salvar</button><span class="msg" id="pmsg" role="status"></span>
 </details>
-<div class="dica" id="dica" hidden>Cada licitação tem o botão <b>Ver edital</b>, que abre o edital oficial no portal do órgão.</div>
-<div class="cont" id="cont"></div>
-<div class="lista" id="lista"></div>
-<button class="mais" id="mais" hidden>Ver mais</button>
 </div>
 <div class="aviso" id="aviso" hidden></div>
 <footer>Edital no Zap · Painel exclusivo do assinante. Fonte: PNCP.</footer>
@@ -160,7 +160,7 @@ function filtrar() {
   if (o === 'p') filtrados.sort((a, b) => (a.enc || '9') < (b.enc || '9') ? -1 : 1);
   else if (o === 'm') filtrados.sort((a, b) => (a.valor || 9e15) - (b.valor || 9e15));
   else filtrados.sort((a, b) => (b.valor || 0) - (a.valor || 0));
-  $('cont').textContent = so === 'f' && !filtrados.length ? 'Você ainda não salvou nenhuma licitação. Toque na ☆ de uma licitação para guardar aqui. Ela fica salva mesmo nos próximos dias.' : filtrados.length.toLocaleString('pt-BR') + (filtrados.length === 1 ? ' licitação encontrada' : ' licitações encontradas');
+  $('cont').textContent = so === 'f' && !filtrados.length ? 'Nenhuma licitação salva ainda. Toque na ☆ de uma licitação para guardar aqui. Ela fica salva mesmo nos próximos dias.' : filtrados.length.toLocaleString('pt-BR') + (filtrados.length === 1 ? ' licitação encontrada' : ' licitações encontradas');
   $('lista').innerHTML = ''; mostrados = 0; mais(); marcar();
 }
 function mais() {
@@ -309,6 +309,10 @@ function mostrar(r) {
     : `<button type="button" class="tl" data-k="${k}"><svg viewBox="0 0 24 24">${SV[k]}</svg>${n}</button>`).join('');
   $('tls').addEventListener('click', e => { const b = e.target.closest('button.tl'); if (b) atalho(b.dataset.k); });
   if (D.some(x => x.nova)) $('so').value = '1';
+  $('tls').style.display = 'none';
+  const nh = D.filter(x => x.nova).length;
+  $('pronta').textContent = nh ? `Ver as ${nh.toLocaleString('pt-BR')} licitações novas de hoje ↓` : `Ver as ${D.length.toLocaleString('pt-BR')} licitações dos últimos 7 dias ↓`;
+  $('pronta').onclick = () => { $('so').value = nh ? '1' : ''; $('q').value = ''; $('uf').value = ''; $('vmax').value = ''; filtrar(); irPara($('cont')); };
   $('area').hidden = false;
   ['q', 'so', 'uf', 'vmax', 'ord'].forEach(id => $(id).addEventListener('input', filtrar));
   $('mais').addEventListener('click', mais);
